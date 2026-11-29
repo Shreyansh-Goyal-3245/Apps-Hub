@@ -17882,6 +17882,12 @@ ${downloaded
           onUserLoggedIn();
           cloudRequest("MYAPPS_FB_FETCH_ACCOUNT", { username: stored }, 6000).then(res => {
             bootPullPending = false;
+            if (bootDirty) {
+              bootDirty = false;
+              scheduleCloudAutoSync();
+              return;
+            }
+            bootDirty = false;
             if (res && res.ok && res.account) {
               applyRestoredCloudAccounts([res.account]);
               try { updatePersonalizedUI(); } catch {}
