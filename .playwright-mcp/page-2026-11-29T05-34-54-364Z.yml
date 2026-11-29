@@ -1,0 +1,163 @@
+- iframe [ref=f4e4]:
+  - generic [ref=f5e1]:
+    - generic "Hover here to go back to Apps Hub" [ref=f5e78]
+    - button "Back to apps launcher" [ref=f5e79] [cursor=pointer]:
+      - generic [aria-hidden] [ref=f5e80]: ←
+      - generic [ref=f5e81]: Apps Hub
+    - main [ref=f5e19]:
+      - generic [ref=f5e82]:
+        - generic [ref=f5e84]:
+          - heading "Account Settings" [level=2] [ref=f5e85]
+          - paragraph [ref=f5e86]: Manage profile photo, credentials & multiple accounts.
+        - generic [ref=f5e87]:
+          - generic [ref=f5e88]:
+            - generic [ref=f5e89]:
+              - heading "👤 Profile & Avatar" [level=3] [ref=f5e90]
+              - generic [ref=f5e91]: ☁️ Online Account
+            - generic [ref=f5e92]:
+              - generic [ref=f5e93]: T
+              - generic [ref=f5e94]:
+                - button "📷 Upload Photo" [ref=f5e95] [cursor=pointer]
+                - button "✕ Remove" [ref=f5e96] [cursor=pointer]
+            - generic [ref=f5e97]: "Or choose a preset avatar:"
+            - generic [ref=f5e98]:
+              - button "😎" [ref=f5e99] [cursor=pointer]
+              - button "🦊" [ref=f5e100] [cursor=pointer]
+              - button "⚡" [ref=f5e101] [cursor=pointer]
+              - button "🥑" [ref=f5e102] [cursor=pointer]
+              - button "🚀" [ref=f5e103] [cursor=pointer]
+              - button "💎" [ref=f5e104] [cursor=pointer]
+              - button "🏋️" [ref=f5e105] [cursor=pointer]
+              - button "🧘" [ref=f5e106] [cursor=pointer]
+              - button "🎨" [ref=f5e107] [cursor=pointer]
+              - button "🎧" [ref=f5e108] [cursor=pointer]
+              - button "💻" [ref=f5e109] [cursor=pointer]
+              - button "🌟" [ref=f5e110] [cursor=pointer]
+              - button "🦁" [ref=f5e111] [cursor=pointer]
+              - button "🐯" [ref=f5e112] [cursor=pointer]
+              - button "🏆" [ref=f5e113] [cursor=pointer]
+              - button "🍕" [ref=f5e114] [cursor=pointer]
+            - generic [ref=f5e115]:
+              - generic [ref=f5e116]: Display Name
+              - textbox "Display Name" [ref=f5e117]:
+                - /placeholder: Your name or nickname
+                - text: TEST
+            - generic [ref=f5e118]:
+              - generic [ref=f5e119]: Username
+              - textbox "Username" [disabled] [ref=f5e120]: TEST
+            - generic [ref=f5e121]:
+              - generic [ref=f5e122]: Account Type
+              - generic [ref=f5e123]:
+                - generic [ref=f5e124]: ☁️ Online Cloud Profile
+                - button "Switch to Local Account" [ref=f5e125] [cursor=pointer]
+              - paragraph [ref=f5e126]: Online profile requires password security rules (8+ chars with letters & numbers).
+            - button "Save Profile Changes" [ref=f5e127] [cursor=pointer]
+            - paragraph [ref=f5e128]
+          - generic [ref=f5e129]:
+            - heading "🔒 Security & Password" [level=3] [ref=f5e131]
+            - generic [ref=f5e132]:
+              - generic [ref=f5e133]: Change Password
+              - textbox "Change Password" [ref=f5e134]:
+                - /placeholder: Enter new password
+              - generic [ref=f5e135]: Confirm New Password
+              - textbox "Confirm New Password" [ref=f5e136]:
+                - /placeholder: Confirm new password
+              - paragraph [ref=f5e137]: Online accounts require at least 8 characters with letters & numbers.
+              - button "Update Password" [ref=f5e138] [cursor=pointer]
+              - paragraph [ref=f5e139]
+            - generic [ref=f5e141]:
+              - generic [ref=f5e142]: Two-Factor Authentication (2FA)
+              - paragraph [ref=f5e143]: Add an extra layer of security with time-based codes (Google Authenticator, Authy, etc.). Codes refresh every 30 seconds.
+              - paragraph [ref=f5e144]
+            - generic [ref=f5e146]:
+              - strong [ref=f5e147]: ☁️ Supabase Cloud Sync
+              - generic [ref=f5e148]: ☁️ Connected
+            - generic [ref=f5e149]: Connected to Supabase Cloud. Online Accounts, Friends, Messaging, Admin Console, and Apps Store sync automatically.
+            - button "↻ Sync Now" [ref=f5e151] [cursor=pointer]
+          - generic [ref=f5e154]:
+            - generic [ref=f5e155]:
+              - strong [ref=f5e156]: "⚠️ Danger Zone: Delete Account"
+              - generic [ref=f5e157]: Permanently delete this account and all saved data after password confirmation.
+            - button "🗑️ Delete Account" [ref=f5e158] [cursor=pointer]
+        - generic [ref=f5e159]:
+          - generic [ref=f5e160]:
+            - heading "🤖 AI Agent Permissions & Memory" [level=3] [ref=f5e161]
+            - generic [ref=f5e162]: 🔓 Authorized
+          - paragraph [ref=f5e163]: Control whether AI Agent can access and update your personal workspace data.
+          - generic [ref=f5e164] [cursor=pointer]:
+            - generic [ref=f5e165]:
+              - generic [aria-hidden] [ref=f5e166]: 🔓
+              - generic [ref=f5e167]:
+                - strong [ref=f5e168]: Authorize Account Data Access
+                - generic [ref=f5e169]: (Read & create notes, log fitness workouts, analyze meals)
+            - generic [ref=f5e170]:
+              - checkbox "Authorize Account Data Access (Read & create notes, log fitness workouts, analyze meals)" [checked]
+        - generic [ref=f5e172]:
+          - generic [ref=f5e173]:
+            - heading "🛡️ App Lock & Hidden Apps" [level=3] [ref=f5e174]
+            - generic [ref=f5e175]: 0 App Lock · 0 hidden
+          - paragraph [ref=f5e176]: Protect apps with App Lock (PIN or password), hide unused apps from Home, or manage Home shortcuts.
+          - generic [ref=f5e177]:
+            - button "🔒 App Lock & Hide Apps" [ref=f5e178] [cursor=pointer]
+            - button "⚡ Manage Home Shortcuts" [ref=f5e179] [cursor=pointer]
+        - generic [ref=f5e180]:
+          - generic [ref=f5e181]:
+            - heading "🎨 Appearance & Theme" [level=3] [ref=f5e182]
+            - generic [ref=f5e183]: ☀️ Light Mode
+          - paragraph [ref=f5e184]: Choose how My Apps Hub and all built-in apps look on this device.
+          - radiogroup "App Theme" [ref=f5e185]:
+            - button "Light Mode Bright, clean daytime workspace" [ref=f5e186] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f5e187]: ☀️
+              - generic [ref=f5e188]:
+                - strong [ref=f5e189]: Light Mode
+                - generic [ref=f5e190]: Bright, clean daytime workspace
+            - button "Dark Mode Low-glare dark workspace" [ref=f5e191] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f5e192]: 🌙
+              - generic [ref=f5e193]:
+                - strong [ref=f5e194]: Dark Mode
+                - generic [ref=f5e195]: Low-glare dark workspace
+        - generic [ref=f5e196]:
+          - generic [ref=f5e197]:
+            - generic [ref=f5e198]:
+              - heading "👥 Multiple Accounts & Quick Switch" [level=3] [ref=f5e199]
+              - generic [ref=f5e200]: ☁️ 2 / 3 Online
+            - button "+ Add / Log In Another Account" [ref=f5e201] [cursor=pointer]
+          - paragraph [ref=f5e202]:
+            - text: Log into multiple accounts on this computer and switch instantly. Up to
+            - strong [ref=f5e203]: 3 Online Accounts
+            - text: are allowed per computer to prevent account raids.
+          - generic [ref=f5e204]:
+            - generic [ref=f5e205]:
+              - generic [ref=f5e206]:
+                - generic [ref=f5e207]: 😎
+                - generic [ref=f5e208]:
+                  - strong [ref=f5e209]: Shreyansh
+                  - generic [ref=f5e210]:
+                    - text: "@Shreyansh •"
+                    - generic [ref=f5e211]: Online
+              - generic [ref=f5e212]:
+                - button "Switch" [ref=f5e213] [cursor=pointer]
+                - button "🗑️" [ref=f5e214] [cursor=pointer]
+            - generic [ref=f5e215]:
+              - generic [ref=f5e216]:
+                - generic [ref=f5e217]: T
+                - generic [ref=f5e218]:
+                  - strong [ref=f5e219]: TEST
+                  - generic [ref=f5e220]:
+                    - text: "@TEST •"
+                    - generic [ref=f5e221]: Online
+              - generic [ref=f5e222]:
+                - generic [ref=f5e223]: ✓ Active
+                - button "🗑️" [ref=f5e224] [cursor=pointer]
+            - generic [ref=f5e225]:
+              - generic [ref=f5e226]:
+                - generic [ref=f5e227]: T
+                - generic [ref=f5e228]:
+                  - strong [ref=f5e229]: TESTUSER2
+                  - generic [ref=f5e230]:
+                    - text: "@TESTUSER2 •"
+                    - generic [ref=f5e231]: Local
+              - generic [ref=f5e232]:
+                - button "Switch" [ref=f5e233] [cursor=pointer]
+                - button "🗑️" [ref=f5e234] [cursor=pointer]
+      - generic: Welcome back, TEST!

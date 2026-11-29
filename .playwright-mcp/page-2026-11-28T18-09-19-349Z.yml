@@ -1,0 +1,68 @@
+- iframe [active] [ref=e4]:
+  - generic [active] [ref=f1e1]:
+    - generic "Hover here to go back to Apps Hub" [ref=f1e78]
+    - button "Back to apps launcher" [ref=f1e79] [cursor=pointer]:
+      - generic [aria-hidden] [ref=f1e80]: ←
+      - generic [ref=f1e81]: Apps Hub
+    - main [ref=f1e19]:
+      - generic [ref=f1e166]:
+        - generic [ref=f1e167]:
+          - generic [ref=f1e168]:
+            - button "💬 Chats" [ref=f1e169] [cursor=pointer]
+            - generic [aria-hidden] [ref=f1e170]: 🤖
+            - generic [ref=f1e171]:
+              - heading "AI Agent" [level=2] [ref=f1e172]
+              - paragraph [ref=f1e173]: Your multi-chat assistant with persistent memory & smart context.
+          - generic [ref=f1e174]:
+            - button "🧠 Memory (0)" [ref=f1e175] [cursor=pointer]:
+              - generic [ref=f1e176]: 🧠
+              - generic [ref=f1e177]: Memory (0)
+            - button "⚡ Fast" [ref=f1e178] [cursor=pointer]:
+              - generic [ref=f1e179]: ⚡
+              - generic [ref=f1e180]: Fast
+            - 'button "🟢 Data Access: Authorized" [ref=f1e181] [cursor=pointer]':
+              - generic [ref=f1e182]: 🟢
+              - generic [ref=f1e183]: "Data Access: Authorized"
+            - button "⚡ Google Gemini · Key Needed ⚙️" [ref=f1e184] [cursor=pointer]:
+              - generic [ref=f1e185]: ⚡
+              - generic [ref=f1e186]: Google Gemini · Key Needed
+              - generic [ref=f1e187]: ⚙️
+            - button "＋ New" [ref=f1e188] [cursor=pointer]
+            - button "🗑️" [ref=f1e189] [cursor=pointer]
+        - generic [ref=f1e191]:
+          - generic [ref=f1e192]:
+            - generic [ref=f1e193]: 📊 1 notes · 0 workouts · 0 meals
+            - generic [ref=f1e194]:
+              - text: Permissions managed in
+              - link "Account Settings →" [ref=f1e195] [cursor=pointer]:
+                - /url: "#"
+          - generic [ref=f1e197]:
+            - generic [ref=f1e198]: 🤖
+            - generic [ref=f1e199]:
+              - paragraph [ref=f1e200]:
+                - strong [ref=f1e201]: Welcome back! I'm your AI Agent.
+              - paragraph [ref=f1e202]: Powered by your own API key across Google Gemini, OpenAI ChatGPT, Claude, Groq, DeepSeek, OpenRouter, or Custom APIs. I remember important facts about you across chats.
+              - generic [ref=f1e203]:
+                - generic [ref=f1e204]:
+                  - generic [ref=f1e205]: 🧠
+                  - generic [ref=f1e206]: Long-Term User Memory
+                - generic [ref=f1e207]:
+                  - generic [ref=f1e208]: 📝
+                  - generic [ref=f1e209]: Read & Create Notes
+                - generic [ref=f1e210]:
+                  - generic [ref=f1e211]: 🏋️
+                  - generic [ref=f1e212]: Log Fitness & Meals
+                - generic [ref=f1e213]:
+                  - generic [ref=f1e214]: ⏳
+                  - generic [ref=f1e215]: Smart Chat Recall
+          - generic [ref=f1e216]:
+            - button "🧠 Memory Check" [ref=f1e217] [cursor=pointer]
+            - button "📈 Analyze My Fitness" [ref=f1e218] [cursor=pointer]
+            - button "🏋️ Log 20-min Workout" [ref=f1e219] [cursor=pointer]
+            - button "📝 Create New Note" [ref=f1e220] [cursor=pointer]
+            - button "🥗 Suggest Healthy Meal" [ref=f1e221] [cursor=pointer]
+          - generic [ref=f1e222]:
+            - textbox "Message AI Agent... (Shift+Enter for new line)" [ref=f1e223]
+            - button "Send message" [ref=f1e224] [cursor=pointer]:
+              - generic [ref=f1e225]: Send
+              - generic [ref=f1e226]: ➤

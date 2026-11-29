@@ -1,0 +1,160 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - link:
+            - /url: "#main"
+            - generic: Skip to content
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - paragraph: We are investigating a technical issue
+                    - generic:
+                      - generic:
+                        - text: Follow the
+                        - link:
+                          - /url: https://status.supabase.com/
+                          - text: status page
+                        - text: for updates
+                - button
+        - generic:
+          - generic:
+            - navigation:
+              - generic:
+                - button:
+                  - generic: A
+                  - generic:
+                    - generic: Apps Hub
+                    - generic: main
+                - button
+              - generic:
+                - button:
+                  - generic:
+                    - figure
+                - button
+            - navigation [ref=e125]:
+              - generic [ref=e57]:
+                - button [ref=e58] [cursor=pointer]
+                - button [ref=e126] [cursor=pointer]:
+                  - generic [ref=e65]: Help
+                - button [ref=e127] [cursor=pointer]:
+                  - generic [ref=e73]: Advisor Center
+                - button [ref=e128] [cursor=pointer]:
+                  - generic [ref=e79]: SQL Editor
+                - button [ref=e129] [cursor=pointer]:
+                  - generic [ref=e85]: AI Assistant
+                - button [ref=e130] [cursor=pointer]
+              - button [ref=e133] [cursor=pointer]
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - main:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - main:
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - generic:
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - heading [level=3]: Create a table
+                                            - paragraph: Design and create a new database table
+                                    - generic:
+                                      - heading [level=2]: Recent items
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - paragraph: No recent items yet
+                                            - paragraph: Items will appear here as you browse through your project
+  - region "Notifications alt+T"
+  - dialog [ref=e139]:
+    - generic [ref=e140]:
+      - generic [ref=e141]:
+        - generic [ref=e142]: SQL Editor
+        - generic [ref=e143]:
+          - combobox [ref=e144] [cursor=pointer]
+          - button "Open in SQL editor" [ref=e148] [cursor=pointer]
+          - button [ref=e155] [cursor=pointer]
+      - generic [ref=e160]:
+        - code [ref=e166]:
+          - generic [ref=e167]:
+            - generic [ref=e353]: "1"
+            - generic [aria-hidden] [ref=e177]:
+              - generic [ref=e362]: SELECT column_name, data_type FROM information_schema.columns WHERE
+              - generic [ref=e364]: table_schema = 'public' AND table_name = 'hub_online_apps' ORDER BY
+            - textbox "Editor content" [active] [ref=e181]: SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'hub_online_apps' ORDER BY ordinal_position;
+        - generic [ref=e366]:
+          - grid [ref=e368]:
+            - row [ref=e369]:
+              - columnheader "column_name" [ref=e370]
+              - columnheader "data_type" [ref=e373]
+            - row [ref=e376]:
+              - gridcell "app_id" [ref=e377]
+              - gridcell "text" [ref=e379]
+            - row [ref=e381]:
+              - gridcell "name" [ref=e382]
+              - gridcell "text" [ref=e384]
+            - row [ref=e386]:
+              - gridcell "description" [ref=e387]
+              - gridcell "text" [ref=e389]
+            - row [ref=e391]:
+              - gridcell "icon" [ref=e392]
+              - gridcell "text" [ref=e394]
+            - row [ref=e396]:
+              - gridcell "author_uid" [ref=e397]
+              - gridcell "text" [ref=e399]
+            - row [ref=e401]:
+              - gridcell "author_username" [ref=e402]
+              - gridcell "text" [ref=e404]
+            - row [ref=e406]:
+              - gridcell "author_username_key" [ref=e407]
+              - gridcell "text" [ref=e409]
+            - row [ref=e411]:
+              - gridcell "author_display_name" [ref=e412]
+              - gridcell "text" [ref=e414]
+            - row [ref=e416]:
+              - gridcell "source_mode" [ref=e417]
+              - gridcell "text" [ref=e419]
+            - row [ref=e421]:
+              - gridcell "code" [ref=e422]
+              - gridcell "text" [ref=e424]
+            - row [ref=e426]:
+              - gridcell "html_code" [ref=e427]
+              - gridcell "text" [ref=e429]
+            - row [ref=e431]:
+              - gridcell "css_code" [ref=e432]
+              - gridcell "text" [ref=e434]
+            - row [ref=e436]:
+              - gridcell "js_code" [ref=e437]
+              - gridcell "text" [ref=e439]
+            - row [ref=e441]:
+              - gridcell "status" [ref=e442]
+              - gridcell "text" [ref=e444]
+          - generic [ref=e446]:
+            - generic [ref=e447]: 21 rows
+            - button "Hide Results" [ref=e448] [cursor=pointer]
+        - generic [ref=e184]:
+          - button "Save as snippet" [ref=e225] [cursor=pointer]
+          - button "Run" [ref=e185] [cursor=pointer]:
+            - generic [ref=e450]: Ctrl ↵
+  - generic:
+    - alert
+    - alert
+  - generic [ref=e345]:
+    - generic [ref=e346]:
+      - generic [ref=e347]: Search
+      - generic [ref=e348]: Ctrl K
+    - tooltip "Search Ctrl K" [ref=e349]:
+      - generic [ref=e350]:
+        - generic [ref=e351]: Search
+        - generic [ref=e352]: Ctrl K

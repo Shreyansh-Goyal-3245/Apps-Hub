@@ -1,0 +1,274 @@
+- generic [ref=f6e2]:
+  - generic [ref=f6e3]:
+    - link "Skip to content" [ref=f6e4] [cursor=pointer]:
+      - /url: "#start-of-content"
+    - banner "Global navigation menu" [ref=f6e8]:
+      - generic [ref=f6e9]:
+        - generic [ref=f6e10]:
+          - button "Open menu" [ref=f6e12] [cursor=pointer]
+          - link "Homepage (g then d)" [ref=f6e15] [cursor=pointer]:
+            - /url: /
+        - generic [ref=f6e18]:
+          - navigation "Breadcrumbs" [ref=f6e19]:
+            - list [ref=f6e20]:
+              - listitem [ref=f6e21]:
+                - link "adhirit2929-svg" [ref=f6e22] [cursor=pointer]:
+                  - /url: /adhirit2929-svg
+              - listitem [ref=f6e24]:
+                - link "AppsHub" [ref=f6e25] [cursor=pointer]:
+                  - /url: /adhirit2929-svg/AppsHub
+                - button "Switch repository (alt shift r)" [ref=f6e26] [cursor=pointer]
+          - button "Open quick search dialog, type / to search" [ref=f6e31] [cursor=pointer]
+        - generic [ref=f6e33]:
+          - button "Create new..." [ref=f6e35] [cursor=pointer]
+          - link "You have no unread notifications (g then n)" [ref=f6e37] [cursor=pointer]:
+            - /url: /notifications
+          - button "Open user navigation menu" [ref=f6e41] [cursor=pointer]:
+            - img "User avatar" [ref=f6e42]
+      - heading "Repository navigation" [level=2] [ref=f6e43]
+      - navigation "Repository" [ref=f6e44]:
+        - list [ref=f6e45]:
+          - listitem [ref=f6e46]:
+            - link "Code" [ref=f6e47] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub
+          - listitem [ref=f6e49]:
+            - link "Issues" [ref=f6e50] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/issues
+          - listitem [ref=f6e52]:
+            - link "Pull requests" [ref=f6e53] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/pulls
+          - listitem [ref=f6e55]:
+            - link "Actions" [ref=f6e56] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/actions
+          - listitem [ref=f6e58]:
+            - link "Projects" [ref=f6e59] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/projects
+          - listitem [ref=f6e61]:
+            - link "Security and quality" [ref=f6e62] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/security
+          - listitem [ref=f6e64]:
+            - link "Insights" [ref=f6e65] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/pulse
+          - listitem [ref=f6e67]:
+            - link "Settings" [ref=f6e68] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/settings
+        - button "More items" [ref=f6e72] [cursor=pointer]:
+          - generic [ref=f6e75]:
+            - text: More
+            - generic [ref=f6e76]: items
+  - main [ref=f6e80]:
+    - generic [ref=f6e86]:
+      - generic [ref=f6e90]:
+        - heading "Deploy to GitHub Pages" [level=1] [ref=f6e92]
+        - link "deploy-pages.yml" [ref=f6e94] [cursor=pointer]:
+          - /url: /adhirit2929-svg/AppsHub/blob/main/.github/workflows/deploy-pages.yml
+        - generic [ref=f6e95]:
+          - button "Run workflow" [ref=f6e96] [cursor=pointer]
+          - button "More workflow actions" [ref=f6e100] [cursor=pointer]
+      - generic [ref=f6e105]:
+        - search "Filter workflow runs" [ref=f6e106]:
+          - form "Filter workflow runs" [ref=f6e107]:
+            - generic [ref=f6e110]:
+              - combobox "Filter workflow runs" [ref=f6e114]
+              - button "Search" [ref=f6e115] [cursor=pointer]
+        - region "Workflow runs for Deploy to GitHub Pages" [ref=f6e118]:
+          - group "Workflow runs for Deploy to GitHub Pages results" [ref=f6e119]:
+            - generic [ref=f6e121]:
+              - heading "Workflow runs for Deploy to GitHub Pages" [level=2] [ref=f6e122]
+              - generic [ref=f6e123]:
+                - heading "7 workflow runs" [level=2] [ref=f6e124]
+                - 'button "Auto-refresh: 30s" [ref=f6e125] [cursor=pointer]'
+                - toolbar "Workflow run filters" [ref=f6e130]:
+                  - generic [ref=f6e131]:
+                    - button "Event" [ref=f6e132] [cursor=pointer]
+                    - button "Status" [ref=f6e135] [cursor=pointer]
+                    - button "Branch" [ref=f6e138] [cursor=pointer]
+                    - button "Actor" [ref=f6e141] [cursor=pointer]
+                  - button "More items" [ref=f6e144] [cursor=pointer]
+              - list "Workflow runs for Deploy to GitHub Pages" [ref=f6e147]:
+                - 'listitem "failed: Run 7 of Deploy to GitHub Pages." [ref=f6e148]':
+                  - heading [level=3] [ref=f6e150]:
+                    - link "Deploy to GitHub Pages" [ref=f6e151] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45412532046
+                  - generic [ref=f6e153]: "failed:"
+                  - generic [ref=f6e163]:
+                    - strong [ref=f6e164]: Deploy to GitHub Pages
+                    - generic [ref=f6e165]: "#7:"
+                    - generic [ref=f6e166]: Manually run
+                    - generic [ref=f6e167]: by
+                    - link "adhirit2929-svg" [ref=f6e168] [cursor=pointer]:
+                      - /url: /adhirit2929-svg
+                  - generic [ref=f6e169]:
+                    - link "main" [ref=f6e171] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/tree/refs/heads/main
+                    - generic [ref=f6e172]:
+                      - generic [ref=f6e173]: Nov 24, 2026
+                      - generic [ref=f6e177]: 18s
+                  - button "More actions for workflow run 7" [ref=f6e182] [cursor=pointer]
+                - 'listitem "failed: Run 6 of Deploy to GitHub Pages. refactor: remove Firebase, consolidate all data layer to Supabase" [ref=f6e185]':
+                  - heading [level=3] [ref=f6e187]:
+                    - 'link "refactor: remove Firebase, consolidate all data layer to Supabase" [ref=f6e188] [cursor=pointer]':
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45226669480
+                  - generic [ref=f6e190]: "failed:"
+                  - generic [ref=f6e200]:
+                    - strong [ref=f6e201]: Deploy to GitHub Pages
+                    - generic [ref=f6e202]: "#6:"
+                    - generic [ref=f6e203]: Commit
+                    - link "cfc2de6" [ref=f6e204] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/commit/cfc2de63a568f365bbf39b4d7f48fb83864ee332
+                    - generic [ref=f6e205]: pushed
+                    - generic [ref=f6e206]: by
+                    - link "adhirit2929-svg" [ref=f6e207] [cursor=pointer]:
+                      - /url: /adhirit2929-svg
+                  - generic [ref=f6e208]:
+                    - link "main" [ref=f6e210] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/tree/refs/heads/main
+                    - generic [ref=f6e211]:
+                      - generic [ref=f6e212]: Nov 23, 2026
+                      - generic [ref=f6e216]: 17s
+                  - button "More actions for workflow run 6" [ref=f6e221] [cursor=pointer]
+                - 'listitem "failed: Run 5 of Deploy to GitHub Pages. feat: add account moderation and online apps store to Supabase" [ref=f6e224]':
+                  - heading [level=3] [ref=f6e226]:
+                    - 'link "feat: add account moderation and online apps store to Supabase" [ref=f6e227] [cursor=pointer]':
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45225262928
+                  - generic [ref=f6e229]: "failed:"
+                  - generic [ref=f6e239]:
+                    - strong [ref=f6e240]: Deploy to GitHub Pages
+                    - generic [ref=f6e241]: "#5:"
+                    - generic [ref=f6e242]: Commit
+                    - link "92abbe3" [ref=f6e243] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/commit/92abbe3d2c4a98b0d0a5ab6d2b0cdfd0ff89d46a
+                    - generic [ref=f6e244]: pushed
+                    - generic [ref=f6e245]: by
+                    - link "adhirit2929-svg" [ref=f6e246] [cursor=pointer]:
+                      - /url: /adhirit2929-svg
+                  - generic [ref=f6e247]:
+                    - link "main" [ref=f6e249] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/tree/refs/heads/main
+                    - generic [ref=f6e250]:
+                      - generic [ref=f6e251]: Nov 23, 2026
+                      - generic [ref=f6e255]: 20s
+                  - button "More actions for workflow run 5" [ref=f6e260] [cursor=pointer]
+                - 'listitem "failed: Run 4 of Deploy to GitHub Pages. feat: add online apps store and account moderation with realtime sync" [ref=f6e263]':
+                  - heading [level=3] [ref=f6e265]:
+                    - 'link "feat: add online apps store and account moderation with realtime sync" [ref=f6e266] [cursor=pointer]':
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45224502615
+                  - generic [ref=f6e268]: "failed:"
+                  - generic [ref=f6e278]:
+                    - strong [ref=f6e279]: Deploy to GitHub Pages
+                    - generic [ref=f6e280]: "#4:"
+                    - generic [ref=f6e281]: Commit
+                    - link "a6012db" [ref=f6e282] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/commit/a6012db6016279b411c398d5e6fc4f2fbe91beab
+                    - generic [ref=f6e283]: pushed
+                    - generic [ref=f6e284]: by
+                    - link "adhirit2929-svg" [ref=f6e285] [cursor=pointer]:
+                      - /url: /adhirit2929-svg
+                  - generic [ref=f6e286]:
+                    - link "main" [ref=f6e288] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/tree/refs/heads/main
+                    - generic [ref=f6e289]:
+                      - generic [ref=f6e290]: Nov 23, 2026
+                      - generic [ref=f6e294]: 15s
+                  - button "More actions for workflow run 4" [ref=f6e299] [cursor=pointer]
+                - 'listitem "failed: Run 3 of Deploy to GitHub Pages. feat: add online apps table and moderation fields" [ref=f6e302]':
+                  - heading [level=3] [ref=f6e304]:
+                    - 'link "feat: add online apps table and moderation fields" [ref=f6e305] [cursor=pointer]':
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45222655084
+                  - generic [ref=f6e307]: "failed:"
+                  - generic [ref=f6e317]:
+                    - strong [ref=f6e318]: Deploy to GitHub Pages
+                    - generic [ref=f6e319]: "#3:"
+                    - generic [ref=f6e320]: Commit
+                    - link "449071c" [ref=f6e321] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/commit/449071c816949d1c46eed4d2ab9afdfd1155916a
+                    - generic [ref=f6e322]: pushed
+                    - generic [ref=f6e323]: by
+                    - link "adhirit2929-svg" [ref=f6e324] [cursor=pointer]:
+                      - /url: /adhirit2929-svg
+                  - generic [ref=f6e325]:
+                    - link "main" [ref=f6e327] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/tree/refs/heads/main
+                    - generic [ref=f6e328]:
+                      - generic [ref=f6e329]: Nov 23, 2026
+                      - generic [ref=f6e333]: 19s
+                  - button "More actions for workflow run 3" [ref=f6e338] [cursor=pointer]
+                - 'listitem "failed: Run 2 of Deploy to GitHub Pages. fix: make supabase_realtime publication adds idempotent" [ref=f6e341]':
+                  - heading [level=3] [ref=f6e343]:
+                    - 'link "fix: make supabase_realtime publication adds idempotent" [ref=f6e344] [cursor=pointer]':
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45219466072
+                  - generic [ref=f6e346]: "failed:"
+                  - generic [ref=f6e356]:
+                    - strong [ref=f6e357]: Deploy to GitHub Pages
+                    - generic [ref=f6e358]: "#2:"
+                    - generic [ref=f6e359]: Commit
+                    - link "4c4468f" [ref=f6e360] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/commit/4c4468fbf1b22ae71c7921a082262a660f8207bd
+                    - generic [ref=f6e361]: pushed
+                    - generic [ref=f6e362]: by
+                    - link "adhirit2929-svg" [ref=f6e363] [cursor=pointer]:
+                      - /url: /adhirit2929-svg
+                  - generic [ref=f6e364]:
+                    - link "main" [ref=f6e366] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/tree/refs/heads/main
+                    - generic [ref=f6e367]:
+                      - generic [ref=f6e368]: Nov 23, 2026
+                      - generic [ref=f6e372]: 19s
+                  - button "More actions for workflow run 2" [ref=f6e377] [cursor=pointer]
+                - 'listitem "failed: Run 1 of Deploy to GitHub Pages. ci: configure automated GitHub Pages deployment workflow" [ref=f6e380]':
+                  - heading [level=3] [ref=f6e382]:
+                    - 'link "ci: configure automated GitHub Pages deployment workflow" [ref=f6e383] [cursor=pointer]':
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45184826963
+                  - generic [ref=f6e385]: "failed:"
+                  - generic [ref=f6e395]:
+                    - strong [ref=f6e396]: Deploy to GitHub Pages
+                    - generic [ref=f6e397]: "#1:"
+                    - generic [ref=f6e398]: Commit
+                    - link "b42b859" [ref=f6e399] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/commit/b42b859a19130e10ddd1b23de6435820d3f408db
+                    - generic [ref=f6e400]: pushed
+                    - generic [ref=f6e401]: by
+                    - link "adhirit2929-svg" [ref=f6e402] [cursor=pointer]:
+                      - /url: /adhirit2929-svg
+                  - generic [ref=f6e403]:
+                    - link "main" [ref=f6e405] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/tree/refs/heads/main
+                    - generic [ref=f6e406]:
+                      - generic [ref=f6e407]: Nov 23, 2026
+                      - generic [ref=f6e411]: 17s
+                  - button "More actions for workflow run 1" [ref=f6e416] [cursor=pointer]
+  - contentinfo [ref=f6e419]:
+    - heading "Footer" [level=2] [ref=f6e420]
+    - generic [ref=f6e421]:
+      - generic [ref=f6e422]:
+        - link "GitHub Homepage" [ref=f6e423] [cursor=pointer]:
+          - /url: https://github.com
+        - generic [ref=f6e426]: © 2026 GitHub, Inc.
+      - navigation "Footer" [ref=f6e427]:
+        - heading "Footer navigation" [level=3] [ref=f6e428]
+        - list "Footer navigation" [ref=f6e429]:
+          - listitem [ref=f6e430]:
+            - link "Terms" [ref=f6e431] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/github-terms/github-terms-of-service
+          - listitem [ref=f6e432]:
+            - link "Privacy" [ref=f6e433] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/privacy-policies/github-privacy-statement
+          - listitem [ref=f6e434]:
+            - link "Security" [ref=f6e435] [cursor=pointer]:
+              - /url: https://github.com/security
+          - listitem [ref=f6e436]:
+            - link "Status" [ref=f6e437] [cursor=pointer]:
+              - /url: https://www.githubstatus.com/
+          - listitem [ref=f6e438]:
+            - link "Community" [ref=f6e439] [cursor=pointer]:
+              - /url: https://github.community/
+          - listitem [ref=f6e440]:
+            - link "Docs" [ref=f6e441] [cursor=pointer]:
+              - /url: https://docs.github.com/
+          - listitem [ref=f6e442]:
+            - link "Contact" [ref=f6e443] [cursor=pointer]:
+              - /url: https://support.github.com?tags=dotcom-footer
+          - listitem [ref=f6e444]:
+            - button "Manage cookies" [ref=f6e446] [cursor=pointer]
+          - listitem [ref=f6e447]:
+            - button "Do not share my personal information" [ref=f6e449] [cursor=pointer]

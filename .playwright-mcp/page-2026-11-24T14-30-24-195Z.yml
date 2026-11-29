@@ -1,0 +1,247 @@
+- generic [ref=f24e2]:
+  - generic [ref=f24e3]:
+    - link "Skip to content" [ref=f24e4] [cursor=pointer]:
+      - /url: "#start-of-content"
+    - banner "Global navigation menu" [ref=f24e8]:
+      - generic [ref=f24e9]:
+        - generic [ref=f24e10]:
+          - button "Open menu" [ref=f24e12] [cursor=pointer]
+          - link "Homepage (g then d)" [ref=f24e15] [cursor=pointer]:
+            - /url: /
+        - generic [ref=f24e18]:
+          - navigation "Breadcrumbs" [ref=f24e19]:
+            - list [ref=f24e20]:
+              - listitem [ref=f24e21]:
+                - link "adhirit2929-svg" [ref=f24e22] [cursor=pointer]:
+                  - /url: /adhirit2929-svg
+              - listitem [ref=f24e24]:
+                - link "AppsHub" [ref=f24e25] [cursor=pointer]:
+                  - /url: /adhirit2929-svg/AppsHub
+                - button "Switch repository (alt shift r)" [ref=f24e26] [cursor=pointer]
+          - button "Open quick search dialog, type / to search" [ref=f24e31] [cursor=pointer]
+        - generic [ref=f24e33]:
+          - button "Create new..." [ref=f24e35] [cursor=pointer]
+          - link "You have no unread notifications (g then n)" [ref=f24e37] [cursor=pointer]:
+            - /url: /notifications
+          - button "Open user navigation menu" [ref=f24e41] [cursor=pointer]:
+            - img "User avatar" [ref=f24e42]
+      - heading "Repository navigation" [level=2] [ref=f24e43]
+      - navigation "Repository" [ref=f24e44]:
+        - list [ref=f24e45]:
+          - listitem [ref=f24e46]:
+            - link "Code" [ref=f24e47] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub
+          - listitem [ref=f24e49]:
+            - link "Issues" [ref=f24e50] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/issues
+          - listitem [ref=f24e52]:
+            - link "Pull requests" [ref=f24e53] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/pulls
+          - listitem [ref=f24e55]:
+            - link "Actions" [ref=f24e56] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/actions
+          - listitem [ref=f24e58]:
+            - link "Projects" [ref=f24e59] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/projects
+          - listitem [ref=f24e61]:
+            - link "Security and quality" [ref=f24e62] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/security
+          - listitem [ref=f24e64]:
+            - link "Insights" [ref=f24e65] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/pulse
+          - listitem [ref=f24e67]:
+            - link "Settings" [ref=f24e68] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/settings
+  - main [ref=f24e72]:
+    - generic [ref=f24e74]:
+      - 'heading "Settings: adhirit2929-svg/AppsHub" [level=1] [ref=f24e75]'
+      - generic [ref=f24e77]:
+        - navigation "General settings" [ref=f24e80]:
+          - list [ref=f24e82]:
+            - listitem [ref=f24e83]:
+              - link "General" [ref=f24e84] [cursor=pointer]:
+                - /url: /adhirit2929-svg/AppsHub/settings
+            - listitem [aria-hidden] [ref=f24e86]
+            - listitem [ref=f24e87]:
+              - generic [ref=f24e90]:
+                - heading "Access" [level=2] [ref=f24e92]
+                - list "Access" [ref=f24e93]:
+                  - listitem [ref=f24e94]:
+                    - link "Collaborators" [ref=f24e95] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/access
+                  - listitem [ref=f24e97]:
+                    - button "Moderation" [ref=f24e98] [cursor=pointer]
+            - listitem [aria-hidden] [ref=f24e100]
+            - listitem [ref=f24e101]:
+              - generic [ref=f24e104]:
+                - heading "Code, planning, and automation" [level=2] [ref=f24e106]
+                - list "Code, planning, and automation" [ref=f24e107]:
+                  - listitem [ref=f24e108]:
+                    - button "Rulesets" [ref=f24e109] [cursor=pointer]
+                  - listitem [ref=f24e111]:
+                    - link "Branches" [ref=f24e112] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/branches
+                  - listitem [ref=f24e114]:
+                    - link "Tags" [ref=f24e115] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/tag_protection
+                  - listitem [ref=f24e117]:
+                    - button "Actions" [ref=f24e118] [cursor=pointer]
+                  - listitem [ref=f24e120]:
+                    - link "Webhooks" [ref=f24e121] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/hooks
+                  - listitem [ref=f24e123]:
+                    - button "Copilot" [ref=f24e124] [cursor=pointer]
+                  - listitem [ref=f24e126]:
+                    - button "Planning" [ref=f24e127] [cursor=pointer]
+                  - listitem [ref=f24e129]:
+                    - link "Environments" [ref=f24e130] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/environments
+                  - listitem [ref=f24e132]:
+                    - link "Codespaces" [ref=f24e133] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/codespaces
+                  - listitem [ref=f24e135]:
+                    - link "Pages" [ref=f24e136] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/pages
+            - listitem [aria-hidden] [ref=f24e138]
+            - listitem [ref=f24e139]:
+              - generic [ref=f24e142]:
+                - heading "Security and quality" [level=2] [ref=f24e144]
+                - list "Security and quality" [ref=f24e145]:
+                  - listitem [ref=f24e146]:
+                    - link "Advanced Security" [ref=f24e147] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/security_analysis
+                  - listitem [ref=f24e149]:
+                    - link "Deploy keys" [ref=f24e150] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/keys
+                  - listitem [ref=f24e152]:
+                    - button "Secrets and variables" [ref=f24e153] [cursor=pointer]
+            - listitem [aria-hidden] [ref=f24e155]
+            - listitem [ref=f24e156]:
+              - generic [ref=f24e159]:
+                - heading "Integrations" [level=2] [ref=f24e161]
+                - list "Integrations" [ref=f24e162]:
+                  - listitem [ref=f24e163]:
+                    - link "GitHub Apps" [ref=f24e164] [cursor=pointer]:
+                      - /url: /adhirit2929-svg/AppsHub/settings/installations
+        - generic [ref=f24e166]:
+          - heading "GitHub Pages" [level=2] [ref=f24e168]
+          - paragraph [ref=f24e169]:
+            - link "GitHub Pages" [ref=f24e170] [cursor=pointer]:
+              - /url: https://pages.github.com
+            - text: is designed to host your personal, organization, or project pages from a GitHub repository.
+          - heading "Build and deployment" [level=2] [ref=f24e171]
+          - generic [ref=f24e172]:
+            - generic [ref=f24e173]:
+              - text: Source
+              - button "Source GitHub Actions" [ref=f24e177] [cursor=pointer]:
+                - generic [ref=f24e178]: GitHub Actions
+            - generic [ref=f24e181]:
+              - paragraph [ref=f24e182]:
+                - text: Use a suggested workflow,
+                - link "browse all workflows" [ref=f24e183] [cursor=pointer]:
+                  - /url: /adhirit2929-svg/AppsHub/actions/new
+                - text: ", or"
+                - link "create your own" [ref=f24e184] [cursor=pointer]:
+                  - /url: /adhirit2929-svg/AppsHub/new/main?filename=.github%2Fworkflows%2F&workflow_template=ci%2Fblank
+                - text: .
+              - generic [ref=f24e185]:
+                - generic [ref=f24e186]:
+                  - generic [ref=f24e187]:
+                    - paragraph [ref=f24e188]:
+                      - strong [ref=f24e189]: GitHub Pages Jekyll
+                      - text: By GitHub Actions
+                    - img "GitHub Pages Jekyll logo" [ref=f24e191]
+                  - paragraph [ref=f24e192]: Package a Jekyll site with GitHub Pages dependencies preinstalled.
+                  - button "Configure GitHub Pages Jekyll" [ref=f24e194] [cursor=pointer]:
+                    - generic [ref=f24e195]: Configure
+                - generic [ref=f24e197]:
+                  - generic [ref=f24e198]:
+                    - paragraph [ref=f24e199]:
+                      - strong [ref=f24e200]: Static HTML
+                      - text: By GitHub Actions
+                    - img "Static HTML logo" [ref=f24e202]
+                  - paragraph [ref=f24e203]: Deploy static files in a repository without a build.
+                  - button "Configure Static HTML" [ref=f24e205] [cursor=pointer]:
+                    - generic [ref=f24e206]: Configure
+              - paragraph [ref=f24e208]:
+                - text: Workflow details will appear here once your site has been deployed.
+                - link "View workflow runs." [ref=f24e209] [cursor=pointer]:
+                  - /url: /adhirit2929-svg/AppsHub/actions
+          - heading "Custom domain" [level=3] [ref=f24e210]
+          - generic [ref=f24e211]:
+            - generic [ref=f24e213]:
+              - term [ref=f24e214]:
+                - generic [ref=f24e215]: Custom domain
+                - paragraph [ref=f24e216]:
+                  - text: Custom domains allow you to serve your site from a domain other than
+                  - code [ref=f24e217]: adhirit2929-svg.github.io
+                  - text: .
+                  - link "Learn more about configuring custom domains" [ref=f24e218] [cursor=pointer]:
+                    - /url: https://docs.github.com/pages/configuring-a-custom-domain-for-your-github-pages-site
+                  - text: .
+              - definition [ref=f24e219]:
+                - generic [ref=f24e220]:
+                  - textbox "Custom domain" [ref=f24e222]
+                  - generic [ref=f24e223]:
+                    - button "Save" [disabled] [ref=f24e224]
+                    - button "Remove" [disabled] [ref=f24e225]
+                - paragraph
+            - separator [ref=f24e226]
+          - generic [ref=f24e228]:
+            - checkbox "Enforce HTTPS — Required for your site because you are using the default domain (adhirit2929-svg.github.io)" [checked] [disabled] [ref=f24e229]
+            - generic [ref=f24e230]:
+              - text: Enforce HTTPS
+              - generic [ref=f24e231]:
+                - text: — Required for your site because you are using the default domain (
+                - code [ref=f24e232]: adhirit2929-svg.github.io
+                - text: )
+            - paragraph [ref=f24e234]:
+              - text: HTTPS provides a layer of encryption that prevents others from snooping on or tampering with traffic to your site. When HTTPS is enforced, your site will only be served over HTTPS.
+              - link "Learn more about securing your GitHub Pages site with HTTPS" [ref=f24e235] [cursor=pointer]:
+                - /url: https://docs.github.com/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
+              - text: .
+          - generic [ref=f24e236]:
+            - generic [ref=f24e237]:
+              - heading "Visibility" [level=3] [ref=f24e238]
+              - generic [ref=f24e239]: GitHub Enterprise
+            - paragraph [ref=f24e240]:
+              - text: With a GitHub Enterprise account, you can restrict access to your GitHub Pages site by publishing it privately. You can use privately published sites to share your internal documentation or knowledge base with members of your enterprise. You can try GitHub Enterprise risk-free for 30 days.
+              - link "Learn more about the visibility of your GitHub Pages site." [ref=f24e241] [cursor=pointer]:
+                - /url: https://docs.github.com/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site
+            - link "Start free for 30 days" [ref=f24e242] [cursor=pointer]:
+              - /url: /account/enterprises/new
+  - contentinfo [ref=f24e245]:
+    - heading "Footer" [level=2] [ref=f24e246]
+    - generic [ref=f24e247]:
+      - generic [ref=f24e248]:
+        - link "GitHub Homepage" [ref=f24e249] [cursor=pointer]:
+          - /url: https://github.com
+        - generic [ref=f24e252]: © 2026 GitHub, Inc.
+      - navigation "Footer" [ref=f24e253]:
+        - heading "Footer navigation" [level=3] [ref=f24e254]
+        - list "Footer navigation" [ref=f24e255]:
+          - listitem [ref=f24e256]:
+            - link "Terms" [ref=f24e257] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/github-terms/github-terms-of-service
+          - listitem [ref=f24e258]:
+            - link "Privacy" [ref=f24e259] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/privacy-policies/github-privacy-statement
+          - listitem [ref=f24e260]:
+            - link "Security" [ref=f24e261] [cursor=pointer]:
+              - /url: https://github.com/security
+          - listitem [ref=f24e262]:
+            - link "Status" [ref=f24e263] [cursor=pointer]:
+              - /url: https://www.githubstatus.com/
+          - listitem [ref=f24e264]:
+            - link "Community" [ref=f24e265] [cursor=pointer]:
+              - /url: https://github.community/
+          - listitem [ref=f24e266]:
+            - link "Docs" [ref=f24e267] [cursor=pointer]:
+              - /url: https://docs.github.com/
+          - listitem [ref=f24e268]:
+            - link "Contact" [ref=f24e269] [cursor=pointer]:
+              - /url: https://support.github.com?tags=dotcom-footer
+          - listitem [ref=f24e270]:
+            - button "Manage cookies" [ref=f24e272] [cursor=pointer]
+          - listitem [ref=f24e273]:
+            - button "Do not share my personal information" [ref=f24e275] [cursor=pointer]

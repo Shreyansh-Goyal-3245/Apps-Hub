@@ -1,0 +1,295 @@
+- generic [ref=f28e2]:
+  - generic [ref=f28e3]:
+    - link "Skip to content" [ref=f28e4] [cursor=pointer]:
+      - /url: "#start-of-content"
+    - banner "Global navigation menu" [ref=f28e8]:
+      - generic [ref=f28e9]:
+        - generic [ref=f28e10]:
+          - button "Open menu" [ref=f28e12] [cursor=pointer]
+          - link "Homepage (g then d)" [ref=f28e15] [cursor=pointer]:
+            - /url: /
+        - generic [ref=f28e18]:
+          - navigation "Breadcrumbs" [ref=f28e19]:
+            - list [ref=f28e20]:
+              - listitem [ref=f28e21]:
+                - link "adhirit2929-svg" [ref=f28e22] [cursor=pointer]:
+                  - /url: /adhirit2929-svg
+              - listitem [ref=f28e24]:
+                - link "AppsHub" [ref=f28e25] [cursor=pointer]:
+                  - /url: /adhirit2929-svg/AppsHub
+                - button "Switch repository (alt shift r)" [ref=f28e26] [cursor=pointer]
+          - button "Open quick search dialog, type / to search" [ref=f28e31] [cursor=pointer]
+        - generic [ref=f28e33]:
+          - button "Create new..." [ref=f28e35] [cursor=pointer]
+          - link "You have no unread notifications (g then n)" [ref=f28e37] [cursor=pointer]:
+            - /url: /notifications
+          - button "Open user navigation menu" [ref=f28e41] [cursor=pointer]:
+            - img "User avatar" [ref=f28e42]
+      - heading "Repository navigation" [level=2] [ref=f28e43]
+      - navigation "Repository" [ref=f28e44]:
+        - list [ref=f28e45]:
+          - listitem [ref=f28e46]:
+            - link "Code" [ref=f28e47] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub
+          - listitem [ref=f28e49]:
+            - link "Issues" [ref=f28e50] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/issues
+          - listitem [ref=f28e52]:
+            - link "Pull requests" [ref=f28e53] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/pulls
+          - listitem [ref=f28e55]:
+            - link "Actions" [ref=f28e56] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/actions
+          - listitem [ref=f28e58]:
+            - link "Projects" [ref=f28e59] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/projects
+        - button "More items" [ref=f28e63] [cursor=pointer]:
+          - generic [ref=f28e66]:
+            - text: More
+            - generic [ref=f28e67]: items
+  - main [ref=f28e71]:
+    - generic [ref=f28e77]:
+      - generic [ref=f28e80]:
+        - link "Deploy to GitHub Pages" [ref=f28e83] [cursor=pointer]:
+          - /url: /adhirit2929-svg/AppsHub/actions/workflows/deploy-pages.yml
+        - generic [ref=f28e87]:
+          - generic [ref=f28e88]:
+            - img "failed:" [ref=f28e92]
+            - 'heading "Deploy to GitHub Pages #8" [level=1] [ref=f28e94]'
+          - group [ref=f28e98]:
+            - img "Show options" [ref=f28e100] [cursor=pointer]
+        - button [ref=f28e103] [cursor=pointer]:
+          - generic [ref=f28e106]:
+            - img "failed:" [ref=f28e109]
+            - heading "build-and-deploy" [level=2] [ref=f28e111]
+      - region "Check run summary" [ref=f28e119]:
+        - generic [ref=f28e120]:
+          - region "Annotations" [ref=f28e122]:
+            - generic [ref=f28e126]:
+              - button "Open job annotations" [ref=f28e128] [cursor=pointer]
+              - generic [ref=f28e133]:
+                - heading "Annotations" [level=2] [ref=f28e134]
+                - generic [ref=f28e135]: 1 error and 1 warning
+          - generic [ref=f28e137]:
+            - generic [ref=f28e138]:
+              - generic [ref=f28e139]:
+                - heading "build-and-deploy" [level=4] [ref=f28e145]
+                - generic [ref=f28e147]: failed 19 minutes ago in 10s
+              - generic [ref=f28e148]:
+                - button "Re-run this job" [ref=f28e150] [cursor=pointer]
+                - group [ref=f28e151]:
+                  - button [ref=f28e152] [cursor=pointer]:
+                    - img "Show options" [ref=f28e153]
+            - generic [ref=f28e156]:
+              - group [ref=f28e158]:
+                - generic "Set up job 1s" [ref=f28e159] [cursor=pointer]:
+                  - generic [ref=f28e160]:
+                    - generic [ref=f28e165]: Set up job
+                    - generic [ref=f28e167]: 1s
+              - group [ref=f28e169]:
+                - generic "Checkout 1s" [ref=f28e170] [cursor=pointer]:
+                  - generic [ref=f28e171]:
+                    - generic [ref=f28e176]: Checkout
+                    - generic [ref=f28e178]: 1s
+              - group [ref=f28e180]:
+                - generic "Setup Node.js 4s" [ref=f28e181] [cursor=pointer]:
+                  - generic [ref=f28e182]:
+                    - generic [ref=f28e187]: Setup Node.js
+                    - generic [ref=f28e189]: 4s
+              - group [ref=f28e191]:
+                - generic "Install dependencies 1s" [ref=f28e192] [cursor=pointer]:
+                  - generic [ref=f28e193]:
+                    - generic [ref=f28e198]: Install dependencies
+                    - generic [ref=f28e200]: 1s
+                - generic [ref=f28e204]:
+                  - generic [ref=f28e206]:
+                    - link "1" [ref=f28e207] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:1
+                    - group [ref=f28e209]:
+                      - generic "Run npm ci" [ref=f28e210] [cursor=pointer]
+                  - generic [ref=f28e213]:
+                    - link "4" [ref=f28e214] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:5
+                    - generic [ref=f28e215]: npm error code ERESOLVE
+                  - generic [ref=f28e218]:
+                    - link "5" [ref=f28e219] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:6
+                    - generic [ref=f28e220]: npm error ERESOLVE could not resolve
+                  - generic [ref=f28e223]:
+                    - link "6" [ref=f28e224] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:7
+                    - generic [ref=f28e225]: npm error
+                  - generic [ref=f28e228]:
+                    - link "7" [ref=f28e229] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:8
+                    - generic [ref=f28e230]: "npm error While resolving: vite@8.3.8"
+                  - generic [ref=f28e233]:
+                    - link "8" [ref=f28e234] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:9
+                    - generic [ref=f28e235]: "npm error Found: esbuild@0.25.12"
+                  - generic [ref=f28e238]:
+                    - link "9" [ref=f28e239] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:10
+                    - generic [ref=f28e240]: npm error node_modules/esbuild
+                  - generic [ref=f28e243]:
+                    - link "10" [ref=f28e244] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:11
+                    - generic [ref=f28e245]: npm error dev esbuild@"^0.25.0" from the root project
+                  - generic [ref=f28e248]:
+                    - link "11" [ref=f28e249] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:12
+                    - generic [ref=f28e250]: npm error
+                  - generic [ref=f28e253]:
+                    - link "12" [ref=f28e254] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:13
+                    - generic [ref=f28e255]: "npm error Could not resolve dependency:"
+                  - generic [ref=f28e258]:
+                    - link "13" [ref=f28e259] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:14
+                    - generic [ref=f28e260]: npm error peerOptional esbuild@"^0.27.0 || ^0.28.0" from vite@8.3.8
+                  - generic [ref=f28e263]:
+                    - link "14" [ref=f28e264] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:15
+                    - generic [ref=f28e265]: npm error node_modules/vite
+                  - generic [ref=f28e268]:
+                    - link "15" [ref=f28e269] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:16
+                    - generic [ref=f28e270]: npm error vite@"^8.3.0" from the root project
+                  - generic [ref=f28e273]:
+                    - link "16" [ref=f28e274] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:17
+                    - generic [ref=f28e275]: npm error peer vite@"^5.2.0 || ^6 || ^7 || ^8" from @tailwindcss/vite@4.3.5
+                  - generic [ref=f28e278]:
+                    - link "17" [ref=f28e279] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:18
+                    - generic [ref=f28e280]: npm error node_modules/@tailwindcss/vite
+                  - generic [ref=f28e283]:
+                    - link "18" [ref=f28e284] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:19
+                    - generic [ref=f28e285]: npm error @tailwindcss/vite@"^4.3.3" from the root project
+                  - generic [ref=f28e288]:
+                    - link "19" [ref=f28e289] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:20
+                    - generic [ref=f28e290]: npm error 1 more (@vitejs/plugin-react)
+                  - generic [ref=f28e293]:
+                    - link "20" [ref=f28e294] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:21
+                    - generic [ref=f28e295]: npm error
+                  - generic [ref=f28e298]:
+                    - link "21" [ref=f28e299] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:22
+                    - generic [ref=f28e300]: "npm error Conflicting peer dependency: esbuild@0.28.2"
+                  - generic [ref=f28e303]:
+                    - link "22" [ref=f28e304] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:23
+                    - generic [ref=f28e305]: npm error node_modules/esbuild
+                  - generic [ref=f28e308]:
+                    - link "23" [ref=f28e309] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:24
+                    - generic [ref=f28e310]: npm error peerOptional esbuild@"^0.27.0 || ^0.28.0" from vite@8.3.8
+                  - generic [ref=f28e313]:
+                    - link "24" [ref=f28e314] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:25
+                    - generic [ref=f28e315]: npm error node_modules/vite
+                  - generic [ref=f28e318]:
+                    - link "25" [ref=f28e319] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:26
+                    - generic [ref=f28e320]: npm error vite@"^8.3.0" from the root project
+                  - generic [ref=f28e323]:
+                    - link "26" [ref=f28e324] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:27
+                    - generic [ref=f28e325]: npm error peer vite@"^5.2.0 || ^6 || ^7 || ^8" from @tailwindcss/vite@4.3.5
+                  - generic [ref=f28e328]:
+                    - link "27" [ref=f28e329] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:28
+                    - generic [ref=f28e330]: npm error node_modules/@tailwindcss/vite
+                  - generic [ref=f28e333]:
+                    - link "28" [ref=f28e334] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:29
+                    - generic [ref=f28e335]: npm error @tailwindcss/vite@"^4.3.3" from the root project
+                  - generic [ref=f28e338]:
+                    - link "29" [ref=f28e339] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:30
+                    - generic [ref=f28e340]: npm error 1 more (@vitejs/plugin-react)
+                  - generic [ref=f28e343]:
+                    - link "30" [ref=f28e344] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:31
+                    - generic [ref=f28e345]: npm error
+                  - generic [ref=f28e348]:
+                    - link "31" [ref=f28e349] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:32
+                    - generic [ref=f28e350]: npm error Fix the upstream dependency conflict, or retry
+                  - generic [ref=f28e353]:
+                    - link "32" [ref=f28e354] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:33
+                    - generic [ref=f28e355]: npm error this command with --force or --legacy-peer-deps
+                  - generic [ref=f28e358]:
+                    - link "33" [ref=f28e359] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:34
+                    - generic [ref=f28e360]: npm error to accept an incorrect (and potentially broken) dependency resolution.
+                  - generic [ref=f28e363]:
+                    - link "34" [ref=f28e364] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:35
+                    - generic [ref=f28e365]: npm error
+                  - generic [ref=f28e368]:
+                    - link "35" [ref=f28e369] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:36
+                    - generic [ref=f28e370]: npm error
+                  - generic [ref=f28e373]:
+                    - link "36" [ref=f28e374] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:37
+                    - generic [ref=f28e375]: "npm error For a full report see:"
+                  - generic [ref=f28e378]:
+                    - link "37" [ref=f28e379] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:38
+                    - generic [ref=f28e380]: npm error /home/runner/.npm/_logs/2026-11-24T14_24_09_005Z-eresolve-report.txt
+                  - generic [ref=f28e383]:
+                    - link "38" [ref=f28e384] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:39
+                    - generic [ref=f28e385]: "npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-11-24T14_24_09_005Z-debug-0.log"
+                  - generic [ref=f28e388]:
+                    - link "39" [ref=f28e389] [cursor=pointer]:
+                      - /url: https://github.com/adhirit2929-svg/AppsHub/actions/runs/45413627536/job/138513808618#step:4:40
+                    - generic [ref=f28e390]:
+                      - text: "Error:"
+                      - generic [ref=f28e391]: Process completed with exit code 1.
+              - generic [ref=f28e392]:
+                - group:
+                  - generic "Build with GitHub Pages Base 0s":
+                    - generic:
+                      - generic: Build with GitHub Pages Base
+                      - generic: 0s
+              - generic [ref=f28e393]:
+                - group:
+                  - generic "Setup Pages 0s":
+                    - generic:
+                      - generic: Setup Pages
+                      - generic: 0s
+              - generic [ref=f28e394]:
+                - group:
+                  - generic "Upload artifact 0s":
+                    - generic:
+                      - generic: Upload artifact
+                      - generic: 0s
+              - generic [ref=f28e395]:
+                - group:
+                  - generic "Deploy to GitHub Pages 0s":
+                    - generic:
+                      - generic: Deploy to GitHub Pages
+                      - generic: 0s
+              - generic [ref=f28e396]:
+                - group:
+                  - generic "Post Setup Node.js 0s":
+                    - generic:
+                      - generic: Post Setup Node.js
+                      - generic: 0s
+              - group [ref=f28e398]:
+                - generic "Post Checkout 0s" [ref=f28e399] [cursor=pointer]:
+                  - generic [ref=f28e400]:
+                    - generic [ref=f28e405]: Post Checkout
+                    - generic [ref=f28e407]: 0s
+              - group [ref=f28e409]:
+                - generic "Complete job 0s" [ref=f28e410] [cursor=pointer]:
+                  - generic [ref=f28e411]:
+                    - generic [ref=f28e416]: Complete job
+                    - generic [ref=f28e418]: 0s

@@ -1,0 +1,36 @@
+- iframe [active] [ref=f4e4]:
+  - generic [ref=f5e1]:
+    - banner [ref=f5e2]:
+      - button "AppsHub" [ref=f5e3] [cursor=pointer]
+    - main [ref=f5e13]:
+      - generic [ref=f5e15]:
+        - tablist [ref=f5e16]:
+          - tab "Log In" [ref=f5e17] [cursor=pointer]
+          - tab "Sign Up" [active] [ref=f5e18] [cursor=pointer]
+        - generic [ref=f5e28]:
+          - heading "Create Account" [level=1] [ref=f5e29]
+          - paragraph [ref=f5e30]: Choose your account type to get started.
+          - generic [ref=f5e31]: Account Type
+          - generic [ref=f5e32]:
+            - button "💻 Local Account Fast & offline on this device." [ref=f5e33] [cursor=pointer]:
+              - generic [ref=f5e34]:
+                - generic [ref=f5e35]: 💻
+                - text: Local Account
+              - generic [ref=f5e36]: Fast & offline on this device.
+            - button "☁️ Online Account Cloud profile. 8+ chars (letters & numbers)." [ref=f5e37] [cursor=pointer]:
+              - generic [ref=f5e38]:
+                - generic [ref=f5e39]: ☁️
+                - text: Online Account
+              - generic [ref=f5e40]: Cloud profile. 8+ chars (letters & numbers).
+          - generic [ref=f5e41]: Username
+          - textbox "Username" [ref=f5e42]:
+            - /placeholder: Choose a username
+          - generic [ref=f5e43]: Password
+          - textbox "Password" [ref=f5e44]:
+            - /placeholder: Enter password
+          - generic [ref=f5e45]: Confirm Password
+          - textbox "Confirm Password" [ref=f5e46]:
+            - /placeholder: Confirm password
+          - paragraph [ref=f5e47]: "Local Account: Enter your account password."
+          - paragraph [ref=f5e48]
+          - button "Create Account" [ref=f5e49] [cursor=pointer]

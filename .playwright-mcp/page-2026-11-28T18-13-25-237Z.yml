@@ -1,0 +1,100 @@
+- iframe [active] [ref=f4e4]:
+  - generic [active] [ref=f5e1]:
+    - generic "Hover here to go back to Apps Hub" [ref=f5e102]
+    - button "Back to apps launcher" [ref=f5e103] [cursor=pointer]:
+      - generic [aria-hidden] [ref=f5e104]: ←
+      - generic [ref=f5e105]: Apps Hub
+    - main [ref=f5e19]:
+      - generic [ref=f5e263]:
+        - generic [ref=f5e265]:
+          - heading "🛡️ Admin Console" [level=2] [ref=f5e266]
+          - paragraph [ref=f5e267]: Dedicated administration workspace for verified App Hub admins.
+        - generic [ref=f5e268]:
+          - generic [ref=f5e269]:
+            - generic [ref=f5e270]:
+              - heading "🛡️ Admin Status & Overview" [level=3] [ref=f5e271]
+              - generic [ref=f5e272]: 🛡️ Verified Admin
+            - paragraph [ref=f5e273]:
+              - text: Signed in with verified Admin privileges on
+              - strong [ref=f5e274]: "@Shreyansh"
+              - text: .
+            - generic [ref=f5e275]:
+              - generic [ref=f5e276]: 🛡️ 1 Admin
+              - generic [ref=f5e277]: ☁️ 4 Online Accounts
+              - generic [ref=f5e278]: 🛒 0 Pending Apps
+            - generic [ref=f5e279]:
+              - button "↻ Refresh Directory" [ref=f5e280] [cursor=pointer]
+              - button "🛒 Review Apps Store" [ref=f5e281] [cursor=pointer]
+          - generic [ref=f5e282]:
+            - heading "👑 Manage Admin Access" [level=3] [ref=f5e284]
+            - paragraph [ref=f5e285]: Grant or revoke Admin permissions for any registered Online Account by @username.
+            - generic [ref=f5e286]:
+              - generic [ref=f5e287]: Online Account Username
+              - generic [ref=f5e288]:
+                - textbox "Online Account Username" [ref=f5e289]:
+                  - /placeholder: Enter @username
+                - button "🛡️ Make Admin" [ref=f5e290] [cursor=pointer]
+          - generic [ref=f5e291]:
+            - generic [ref=f5e292]:
+              - heading "👥 Online Accounts Directory" [level=3] [ref=f5e293]
+              - generic [ref=f5e294]: 4 accounts
+            - searchbox "Search Online Accounts by @username, name, role, or status..." [ref=f5e300]
+            - generic [ref=f5e301]:
+              - generic [ref=f5e302]:
+                - generic [ref=f5e303]:
+                  - generic [ref=f5e304]: M
+                  - generic [ref=f5e306]:
+                    - strong [ref=f5e307]: man1234hfsuye4
+                    - generic [ref=f5e308]: "@man1234hfsuye4"
+                    - generic [ref=f5e309]: ✓ Active
+                - generic [ref=f5e310]:
+                  - button "🛡️ Make Admin" [ref=f5e311] [cursor=pointer]
+                  - button "⚙️ Manage" [ref=f5e312] [cursor=pointer]
+              - generic [ref=f5e313]:
+                - generic [ref=f5e314]:
+                  - generic [ref=f5e315]: S
+                  - generic [ref=f5e317]:
+                    - strong [ref=f5e318]: Shreyansh
+                    - generic [ref=f5e319]: "@Shreyansh"
+                    - generic [ref=f5e320]: 🛡️ Admin
+                    - generic [ref=f5e321]: ✓ Active
+                - generic [ref=f5e322]:
+                  - generic [ref=f5e323]: Current Session
+                  - button "⚙️ Manage" [ref=f5e324] [cursor=pointer]
+              - generic [ref=f5e325]:
+                - generic [ref=f5e326]:
+                  - generic [ref=f5e327]: A
+                  - generic [ref=f5e329]:
+                    - strong [ref=f5e330]: AAaa111
+                    - generic [ref=f5e331]: "@AAaa111"
+                    - generic [ref=f5e332]: ✓ Active
+                - generic [ref=f5e333]:
+                  - button "🛡️ Make Admin" [ref=f5e334] [cursor=pointer]
+                  - button "⚙️ Manage" [ref=f5e335] [cursor=pointer]
+              - generic [ref=f5e336]:
+                - generic [ref=f5e337]:
+                  - generic [ref=f5e338]: 🦊
+                  - generic [ref=f5e340]:
+                    - strong [ref=f5e341]: TEST
+                    - generic [ref=f5e342]: "@TEST"
+                    - generic [ref=f5e343]: ✓ Active
+                - generic [ref=f5e344]:
+                  - button "🛡️ Make Admin" [ref=f5e345] [cursor=pointer]
+                  - button "⚙️ Manage" [ref=f5e346] [cursor=pointer]
+          - generic [ref=f5e347]:
+            - generic [ref=f5e348]:
+              - heading "🛒 Apps Store Moderation" [level=3] [ref=f5e349]
+              - generic [ref=f5e350]: 0 pending
+            - paragraph [ref=f5e351]: Approve new Apps Store submissions, inspect data storage & links, review staged updates, or disable/delete community apps.
+            - button "🛡️ Open Apps Store Review Queue" [ref=f5e352] [cursor=pointer]
+          - generic [ref=f5e353]:
+            - generic [ref=f5e354]:
+              - heading "🧪 Test Features" [level=3] [ref=f5e355]
+              - generic [ref=f5e356]: Experimental features for development testing
+            - generic [ref=f5e357]:
+              - generic [ref=f5e358] [cursor=pointer]:
+                - checkbox "🎮 Gamepad Navigation (Xbox/PS)" [ref=f5e359]
+                - generic [ref=f5e360]: 🎮 Gamepad Navigation (Xbox/PS)
+              - generic [ref=f5e361]: Disabled
+            - paragraph [ref=f5e362]: Enable to test Xbox/PlayStation controller navigation. Requires controller connection and button press to activate.
+      - generic: "Switched to account: Shreyansh"

@@ -1,0 +1,163 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - link:
+            - /url: "#main"
+            - generic: Skip to content
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - paragraph: We are investigating a technical issue
+                    - generic:
+                      - generic:
+                        - text: Follow the
+                        - link:
+                          - /url: https://status.supabase.com/
+                          - text: status page
+                        - text: for updates
+                - button
+        - generic:
+          - generic:
+            - navigation:
+              - generic:
+                - button:
+                  - generic: A
+                  - generic:
+                    - generic: Apps Hub
+                    - generic: main
+                - button
+              - generic:
+                - button:
+                  - generic:
+                    - figure
+                - button
+            - navigation [ref=e125]:
+              - generic [ref=e57]:
+                - button [ref=e58] [cursor=pointer]
+                - button [ref=e126] [cursor=pointer]:
+                  - generic [ref=e65]: Help
+                - button [ref=e127] [cursor=pointer]:
+                  - generic [ref=e73]: Advisor Center
+                - button [ref=e128] [cursor=pointer]:
+                  - generic [ref=e79]: SQL Editor
+                - button [ref=e129] [cursor=pointer]:
+                  - generic [ref=e85]: AI Assistant
+                - button [ref=e130] [cursor=pointer]
+              - button [ref=e133] [cursor=pointer]
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - main:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - main:
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - generic:
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - heading [level=3]: Create a table
+                                            - paragraph: Design and create a new database table
+                                    - generic:
+                                      - heading [level=2]: Recent items
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - paragraph: No recent items yet
+                                            - paragraph: Items will appear here as you browse through your project
+  - region "Notifications alt+T"
+  - dialog [ref=e139]:
+    - generic [ref=e140]:
+      - generic [ref=e141]:
+        - generic [ref=e142]: SQL Editor
+        - generic [ref=e143]:
+          - combobox [ref=e144] [cursor=pointer]
+          - button "Open in SQL editor" [ref=e148] [cursor=pointer]
+          - button [ref=e155] [cursor=pointer]
+      - generic [ref=e160]:
+        - code [ref=e166]:
+          - generic [ref=e167]:
+            - generic [aria-hidden] [ref=e169]:
+              - generic [ref=e247]: "1"
+              - generic [ref=e251]: "2"
+            - generic [aria-hidden] [ref=e177]:
+              - generic [ref=e241]: SELECT column_name, data_type FROM information_schema.columns WHERE
+              - generic [ref=e243]: table_schema = 'public' AND table_name = 'hub_accounts' ORDER BY
+              - generic [ref=e245]: ordinal_position;
+            - textbox "Editor content" [ref=e181]: SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'hub_accounts' ORDER BY ordinal_position;
+        - generic [ref=e260]:
+          - grid [ref=e262]:
+            - row [ref=e263]:
+              - columnheader "column_name" [ref=e264]
+              - columnheader "data_type" [ref=e267]
+            - row [ref=e270]:
+              - gridcell "username_key" [ref=e271]
+              - gridcell "text" [ref=e273]
+            - row [ref=e275]:
+              - gridcell "username" [ref=e276]
+              - gridcell "text" [ref=e278]
+            - row [ref=e280]:
+              - gridcell "display_name" [ref=e281]
+              - gridcell "text" [ref=e283]
+            - row [ref=e285]:
+              - gridcell "avatar" [ref=e286]
+              - gridcell "text" [ref=e288]
+            - row [ref=e290]:
+              - gridcell "password_hash" [ref=e291]
+              - gridcell "text" [ref=e293]
+            - row [ref=e295]:
+              - gridcell "role" [ref=e296]
+              - gridcell "text" [ref=e298]
+            - row [ref=e300]:
+              - gridcell "theme" [ref=e301]
+              - gridcell "text" [ref=e303]
+            - row [ref=e305]:
+              - gridcell "agent_data_perm" [ref=e306]
+              - gridcell "boolean" [ref=e308]
+            - row [ref=e310]:
+              - gridcell "buckets" [ref=e311]
+              - gridcell "jsonb" [ref=e313]
+            - row [ref=e315]:
+              - gridcell "created_at" [ref=e316]
+              - gridcell "timestamp with time zone" [ref=e318]
+            - row [ref=e320]:
+              - gridcell "updated_at" [ref=e321]
+              - gridcell "timestamp with time zone" [ref=e323]
+            - row [ref=e325]:
+              - gridcell "moderation_status" [ref=e326]
+              - gridcell "text" [ref=e328]
+            - row [ref=e330]:
+              - gridcell "ban_message" [ref=e331]
+              - gridcell "text" [ref=e333]
+            - row [ref=e335]:
+              - gridcell "suspended_until_ms" [ref=e336]
+              - gridcell "bigint" [ref=e338]
+          - generic [ref=e340]:
+            - generic [ref=e341]: 14 rows
+            - button "Hide Results" [ref=e342] [cursor=pointer]
+        - generic [ref=e184]:
+          - button "Save as snippet" [ref=e225] [cursor=pointer]
+          - button "Run" [ref=e185] [cursor=pointer]:
+            - generic [ref=e344]: Ctrl ↵
+  - generic:
+    - alert
+    - alert
+  - generic [ref=e345]:
+    - generic [ref=e346]:
+      - generic [ref=e347]: Search
+      - generic [ref=e348]: Ctrl K
+    - tooltip "Search Ctrl K" [ref=e349]:
+      - generic [ref=e350]:
+        - generic [ref=e351]: Search
+        - generic [ref=e352]: Ctrl K

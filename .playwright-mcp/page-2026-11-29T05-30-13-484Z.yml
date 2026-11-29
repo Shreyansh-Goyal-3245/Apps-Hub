@@ -1,0 +1,64 @@
+- iframe [ref=f2e4]:
+  - generic [ref=f3e1]:
+    - banner [ref=f3e2]:
+      - button "AppsHub" [ref=f3e3] [cursor=pointer]
+      - button "T TESTUSER2 ▾" [ref=f3e15] [cursor=pointer]:
+        - generic [ref=f3e16]: T
+        - generic [ref=f3e17]: TESTUSER2
+        - generic [ref=f3e18]: ▾
+    - main [ref=f3e19]:
+      - generic [ref=f3e20]:
+        - generic [ref=f3e21]:
+          - heading "My Apps" [level=1] [ref=f3e22]
+          - paragraph [ref=f3e23]:
+            - text: Welcome back,
+            - strong [ref=f3e24] [cursor=pointer]: TESTUSER2
+            - text: "! Choose an app to launch."
+        - generic [ref=f3e25]:
+          - generic [ref=f3e26]:
+            - button "⚙️ Settings" [ref=f3e27] [cursor=pointer]
+            - button "👤 Edit Profile" [ref=f3e28] [cursor=pointer]
+            - button "🎨 Toggle Theme" [ref=f3e29] [cursor=pointer]
+            - button "🔑 AI Keys" [ref=f3e30] [cursor=pointer]
+          - button "Add or manage shortcuts" [ref=f3e32] [cursor=pointer]: ＋
+        - generic [ref=f3e33]:
+          - button [ref=f3e34] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e35]: 🧮
+            - heading "Calculator & Grapher" [level=2] [ref=f3e36]
+            - paragraph [ref=f3e37]: Standard, scientific & 2D graphing.
+          - button [ref=f3e38] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e39]: ❤️
+            - heading "Health" [level=2] [ref=f3e40]
+            - paragraph [ref=f3e41]: Diet, nutrition, workouts & AI health coach.
+          - button [ref=f3e42] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e43]: 💪
+            - heading "Fitness" [level=2] [ref=f3e44]
+            - paragraph [ref=f3e45]: Workouts, activity tracker & 7-min coach.
+          - button [ref=f3e46] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e47]: 🧘
+            - heading "Meditation" [level=2] [ref=f3e48]
+            - paragraph [ref=f3e49]: Guided breathing exercises, timer & sounds.
+          - button [ref=f3e50] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e51]: 📈
+            - heading "Stocks Tracker" [level=2] [ref=f3e52]
+            - paragraph [ref=f3e53]: Verify companies & fetch stock data via AI.
+          - button [ref=f3e54] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e55]: 🤖
+            - heading "AI Agent" [level=2] [ref=f3e56]
+            - paragraph [ref=f3e57]: AI assistant with chats, memory, notes & workouts.
+          - button [ref=f3e58] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e59]: 📝
+            - heading "Notes App" [level=2] [ref=f3e60]
+            - paragraph [ref=f3e61]: Private notes with optional AES encryption.
+          - button [ref=f3e62] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e63]: 💬
+            - heading "Messaging" [level=2] [ref=f3e64]
+            - paragraph [ref=f3e65]: Chat with friends in real time.
+          - button [ref=f3e66] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e67]: 🛒
+            - heading "Apps Store" [level=2] [ref=f3e68]
+            - paragraph [ref=f3e69]: Download community apps, or publish HTML, JS & web links.
+          - button [ref=f3e70] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e71]: ＋
+            - heading "Add App" [level=2] [ref=f3e72]
+            - paragraph [ref=f3e73]: Save your own HTML, CSS & JS app or web link to your account.

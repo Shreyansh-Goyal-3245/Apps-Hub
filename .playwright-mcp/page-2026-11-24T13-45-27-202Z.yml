@@ -1,0 +1,45 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - link "Skip to content" [ref=e6] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=e11]:
+      - generic [ref=e16]:
+        - paragraph [ref=e17]: We are investigating a technical issue
+        - generic [ref=e19]:
+          - text: Follow the
+          - link "status page" [ref=e20] [cursor=pointer]:
+            - /url: https://status.supabase.com/
+          - text: for updates
+      - button "Dismiss banner" [ref=e21] [cursor=pointer]
+    - generic [ref=e27]:
+      - navigation [ref=e28]:
+        - generic [ref=e29]:
+          - button "A Apps Hub main" [ref=e30]:
+            - generic [ref=e31]: A
+            - generic [ref=e32]:
+              - generic [ref=e33]: Apps Hub
+              - generic [ref=e34]: main
+          - button "Connect" [ref=e43] [cursor=pointer]
+        - generic [ref=e47]:
+          - button [ref=e48] [cursor=pointer]:
+            - figure [ref=e50]
+          - button "Open menu" [ref=e53] [cursor=pointer]
+      - navigation "Floating toolbar" [ref=e56]:
+        - generic [ref=e57]:
+          - button [ref=e58] [cursor=pointer]
+          - button "Help" [ref=e64] [cursor=pointer]
+          - button "Advisor Center" [ref=e72] [cursor=pointer]
+          - button "SQL Editor" [ref=e78] [cursor=pointer]
+          - button "AI Assistant" [ref=e84] [cursor=pointer]
+    - main [ref=e96]:
+      - main [ref=e101]:
+        - generic [ref=e106]:
+          - generic [ref=e113] [cursor=pointer]:
+            - heading "Create a table" [level=3] [ref=e114]
+            - paragraph [ref=e115]: Design and create a new database table
+          - generic [ref=e116]:
+            - heading "Recent items" [level=2] [ref=e117]
+            - generic [ref=e122]:
+              - paragraph [ref=e123]: No recent items yet
+              - paragraph [ref=e124]: Items will appear here as you browse through your project
+  - region "Notifications alt+T"

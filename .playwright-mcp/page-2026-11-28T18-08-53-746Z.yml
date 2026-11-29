@@ -1,0 +1,37 @@
+- iframe [active] [ref=e4]:
+  - generic [ref=f1e1]:
+    - generic "Hover here to go back to Apps Hub" [ref=f1e78]
+    - button "Back to apps launcher" [ref=f1e79] [cursor=pointer]:
+      - generic [aria-hidden] [ref=f1e80]: ←
+      - generic [ref=f1e81]: Apps Hub
+    - main [ref=f1e19]:
+      - generic [ref=f1e128]:
+        - generic [ref=f1e129]:
+          - generic [ref=f1e130]:
+            - heading "TEST's Notes" [level=1] [ref=f1e131]
+            - paragraph [ref=f1e132]: Auto-saves privately to your account.
+          - generic "Toggle AES-256 Encryption for exported TXT files" [ref=f1e133] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e134]: 🔓
+            - generic [ref=f1e135]:
+              - generic [ref=f1e136]: Encrypt Exports
+              - generic [ref=f1e137]: Standard .txt
+            - generic [ref=f1e138]:
+              - checkbox "Encrypt Exports Standard .txt"
+        - generic [ref=f1e140]:
+          - complementary [ref=f1e141]:
+            - searchbox "Search notes..." [ref=f1e142]
+            - button "＋ New note" [ref=f1e143] [cursor=pointer]
+            - generic [ref=f1e144]:
+              - button "Export .txt" [ref=f1e145] [cursor=pointer]
+              - button "Import .txt" [ref=f1e146] [cursor=pointer]
+            - button "Untitled note Empty note" [ref=f1e155] [cursor=pointer]:
+              - generic [ref=f1e156]: Untitled note
+              - generic [ref=f1e157]: Empty note
+          - main [ref=f1e148]:
+            - textbox "Note title" [active] [ref=f1e149]:
+              - /placeholder: Create a note to start writing
+            - textbox "Note text" [ref=f1e150]:
+              - /placeholder: Your note content will appear here.
+            - generic [ref=f1e151]:
+              - generic [ref=f1e152]: Saved to your account.
+              - button "Delete note" [ref=f1e153] [cursor=pointer]

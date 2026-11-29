@@ -1,0 +1,24 @@
+- iframe [active] [ref=f4e4]:
+  - generic [active] [ref=f5e1]:
+    - generic "Hover here to go back to Apps Hub" [ref=f5e134]
+    - button "Back to apps launcher" [ref=f5e135] [cursor=pointer]:
+      - generic [aria-hidden] [ref=f5e136]: ←
+      - generic [ref=f5e137]: Apps Hub
+    - main [ref=f5e13]:
+      - generic [ref=f5e286]:
+        - generic [ref=f5e287]:
+          - generic [ref=f5e288]:
+            - generic [aria-hidden] [ref=f5e289]: 🛒
+            - generic [ref=f5e290]:
+              - heading "Apps Store" [level=2] [ref=f5e291]
+              - paragraph [ref=f5e292]: Download community apps to your account, or publish HTML, JS & web links
+          - tablist [ref=f5e293]:
+            - button "🧭 Browse Store" [ref=f5e294] [cursor=pointer]
+            - button "🚀 Publish App" [ref=f5e295] [cursor=pointer]
+            - button "📦 My Apps" [ref=f5e296] [cursor=pointer]
+        - generic [ref=f5e298]:
+          - generic [aria-hidden] [ref=f5e299]: 🛒
+          - heading "Online Account Required" [level=2] [ref=f5e300]
+          - paragraph [ref=f5e301]: Apps Store is strictly for Online Accounts synced with Supabase. Switch to or create an Online Account to browse, download, publish, or update apps.
+          - button "☁️ Switch This Account to Online" [ref=f5e303] [cursor=pointer]
+      - generic: Profile picture set to 🦊

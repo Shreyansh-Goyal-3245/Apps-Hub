@@ -1,0 +1,106 @@
+- generic [ref=f21e2]:
+  - generic [ref=f21e3]:
+    - link "Skip to content" [ref=f21e4] [cursor=pointer]:
+      - /url: "#start-of-content"
+    - banner "Global navigation menu" [ref=f21e8]:
+      - generic [ref=f21e9]:
+        - generic [ref=f21e10]:
+          - button "Open menu" [ref=f21e12] [cursor=pointer]
+          - link "Homepage (g then d)" [ref=f21e15] [cursor=pointer]:
+            - /url: /
+        - generic [ref=f21e18]:
+          - navigation "Breadcrumbs" [ref=f21e19]:
+            - list [ref=f21e20]:
+              - listitem [ref=f21e21]:
+                - link "adhirit2929-svg" [ref=f21e22] [cursor=pointer]:
+                  - /url: /adhirit2929-svg
+              - listitem [ref=f21e24]:
+                - link "AppsHub" [ref=f21e25] [cursor=pointer]:
+                  - /url: /adhirit2929-svg/AppsHub
+                - button "Switch repository (alt shift r)" [ref=f21e26] [cursor=pointer]
+          - button "Open quick search dialog, type / to search" [ref=f21e31] [cursor=pointer]
+        - generic [ref=f21e33]:
+          - button "Create new..." [ref=f21e35] [cursor=pointer]
+          - link "You have no unread notifications (g then n)" [ref=f21e37] [cursor=pointer]:
+            - /url: /notifications
+          - button "Open user navigation menu" [ref=f21e41] [cursor=pointer]:
+            - img "User avatar" [ref=f21e42]
+      - heading "Repository navigation" [level=2] [ref=f21e43]
+      - navigation "Repository" [ref=f21e44]:
+        - list [ref=f21e45]:
+          - listitem [ref=f21e46]:
+            - link "Code" [ref=f21e47] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub
+          - listitem [ref=f21e49]:
+            - link "Issues" [ref=f21e50] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/issues
+          - listitem [ref=f21e52]:
+            - link "Pull requests" [ref=f21e53] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/pulls
+          - listitem [ref=f21e55]:
+            - link "Actions" [ref=f21e56] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/actions
+          - listitem [ref=f21e58]:
+            - link "Projects" [ref=f21e59] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/projects
+          - listitem [ref=f21e61]:
+            - link "Security and quality" [ref=f21e62] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/security
+          - listitem [ref=f21e64]:
+            - link "Insights" [ref=f21e65] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/pulse
+          - listitem [ref=f21e67]:
+            - link "Settings" [ref=f21e68] [cursor=pointer]:
+              - /url: /adhirit2929-svg/AppsHub/settings
+  - main [ref=f21e72]:
+    - img "404 “This is not the web page you are looking for”" [ref=f21e76]
+    - generic [ref=f21e77]:
+      - search [ref=f21e78]:
+        - generic [ref=f21e79]: "Find code, projects, and people on GitHub:"
+        - generic [ref=f21e80]:
+          - textbox "Find code, projects, and people on GitHub:" [ref=f21e81]
+          - button "Search" [ref=f21e82] [cursor=pointer]
+      - generic [ref=f21e83]:
+        - link "Contact Support" [ref=f21e84] [cursor=pointer]:
+          - /url: https://support.github.com?tags=dotcom-404
+        - text: —
+        - link "GitHub Status" [ref=f21e85] [cursor=pointer]:
+          - /url: https://githubstatus.com
+        - text: —
+        - link "@githubstatus" [ref=f21e86] [cursor=pointer]:
+          - /url: https://x.com/githubstatus
+  - contentinfo [ref=f21e87]:
+    - heading "Footer" [level=2] [ref=f21e88]
+    - generic [ref=f21e89]:
+      - generic [ref=f21e90]:
+        - link "GitHub Homepage" [ref=f21e91] [cursor=pointer]:
+          - /url: https://github.com
+        - generic [ref=f21e94]: © 2026 GitHub, Inc.
+      - navigation "Footer" [ref=f21e95]:
+        - heading "Footer navigation" [level=3] [ref=f21e96]
+        - list "Footer navigation" [ref=f21e97]:
+          - listitem [ref=f21e98]:
+            - link "Terms" [ref=f21e99] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/github-terms/github-terms-of-service
+          - listitem [ref=f21e100]:
+            - link "Privacy" [ref=f21e101] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/privacy-policies/github-privacy-statement
+          - listitem [ref=f21e102]:
+            - link "Security" [ref=f21e103] [cursor=pointer]:
+              - /url: https://github.com/security
+          - listitem [ref=f21e104]:
+            - link "Status" [ref=f21e105] [cursor=pointer]:
+              - /url: https://www.githubstatus.com/
+          - listitem [ref=f21e106]:
+            - link "Community" [ref=f21e107] [cursor=pointer]:
+              - /url: https://github.community/
+          - listitem [ref=f21e108]:
+            - link "Docs" [ref=f21e109] [cursor=pointer]:
+              - /url: https://docs.github.com/
+          - listitem [ref=f21e110]:
+            - link "Contact" [ref=f21e111] [cursor=pointer]:
+              - /url: https://support.github.com?tags=dotcom-footer
+          - listitem [ref=f21e112]:
+            - button "Manage cookies" [ref=f21e114] [cursor=pointer]
+          - listitem [ref=f21e115]:
+            - button "Do not share my personal information" [ref=f21e117] [cursor=pointer]

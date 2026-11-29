@@ -1,0 +1,19 @@
+- generic [ref=f23e2]:
+  - heading "404" [level=1] [ref=f23e3]
+  - paragraph [ref=f23e4]:
+    - strong [ref=f23e5]: There isn't a GitHub Pages site here.
+  - paragraph [ref=f23e6]:
+    - text: If you're trying to publish one,
+    - link "read the full documentation" [ref=f23e7] [cursor=pointer]:
+      - /url: https://help.github.com/pages/
+    - text: to learn how to set up
+    - strong [ref=f23e8]: GitHub Pages
+    - text: for your repository, organization, or user account.
+  - generic [ref=f23e9]:
+    - link "GitHub Status" [ref=f23e10] [cursor=pointer]:
+      - /url: https://githubstatus.com
+    - text: —
+    - link "@githubstatus" [ref=f23e11] [cursor=pointer]:
+      - /url: https://twitter.com/githubstatus
+  - link [ref=f23e12] [cursor=pointer]:
+    - /url: /

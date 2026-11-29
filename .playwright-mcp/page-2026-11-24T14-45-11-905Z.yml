@@ -1,0 +1,20 @@
+- iframe [ref=f31e4]:
+  - generic [ref=f32e2]:
+    - heading "404" [level=1] [ref=f32e3]
+    - paragraph [ref=f32e4]:
+      - strong [ref=f32e5]: There isn't a GitHub Pages site here.
+    - paragraph [ref=f32e6]:
+      - text: If you're trying to publish one,
+      - link "read the full documentation" [ref=f32e7] [cursor=pointer]:
+        - /url: https://help.github.com/pages/
+      - text: to learn how to set up
+      - strong [ref=f32e8]: GitHub Pages
+      - text: for your repository, organization, or user account.
+    - generic [ref=f32e9]:
+      - link "GitHub Status" [ref=f32e10] [cursor=pointer]:
+        - /url: https://githubstatus.com
+      - text: —
+      - link "@githubstatus" [ref=f32e11] [cursor=pointer]:
+        - /url: https://twitter.com/githubstatus
+    - link [ref=f32e12] [cursor=pointer]:
+      - /url: /

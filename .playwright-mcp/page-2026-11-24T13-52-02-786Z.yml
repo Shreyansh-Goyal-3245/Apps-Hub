@@ -1,0 +1,103 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - link:
+            - /url: "#main"
+            - generic: Skip to content
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - paragraph: We are investigating a technical issue
+                    - generic:
+                      - generic:
+                        - text: Follow the
+                        - link:
+                          - /url: https://status.supabase.com/
+                          - text: status page
+                        - text: for updates
+                - button
+        - generic:
+          - generic:
+            - navigation:
+              - generic:
+                - button:
+                  - generic: A
+                  - generic:
+                    - generic: Apps Hub
+                    - generic: main
+                - button
+              - generic:
+                - button:
+                  - generic:
+                    - figure
+                - button
+            - navigation [ref=e125]:
+              - generic [ref=e57]:
+                - button [ref=e58] [cursor=pointer]
+                - button [ref=e126] [cursor=pointer]:
+                  - generic [ref=e65]: Help
+                - button [ref=e127] [cursor=pointer]:
+                  - generic [ref=e73]: Advisor Center
+                - button [ref=e128] [cursor=pointer]:
+                  - generic [ref=e79]: SQL Editor
+                - button [ref=e129] [cursor=pointer]:
+                  - generic [ref=e85]: AI Assistant
+                - button [ref=e130] [cursor=pointer]
+              - button [ref=e133] [cursor=pointer]
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - main:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - main:
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - generic:
+                                    - generic:
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - heading [level=3]: Create a table
+                                            - paragraph: Design and create a new database table
+                                    - generic:
+                                      - heading [level=2]: Recent items
+                                      - generic:
+                                        - generic:
+                                          - generic:
+                                            - paragraph: No recent items yet
+                                            - paragraph: Items will appear here as you browse through your project
+  - region "Notifications alt+T"
+  - dialog [ref=e139]:
+    - generic [ref=e140]:
+      - generic [ref=e141]:
+        - generic [ref=e142]: SQL Editor
+        - generic [ref=e143]:
+          - combobox [ref=e144] [cursor=pointer]
+          - button "Open in SQL editor" [ref=e148] [cursor=pointer]
+          - button [ref=e155] [cursor=pointer]
+      - generic [ref=e160]:
+        - code [ref=e166]:
+          - generic [ref=e167]:
+            - generic [ref=e228]: "1"
+            - generic [aria-hidden] [ref=e177]:
+              - generic [ref=e241]: SELECT column_name, data_type FROM information_schema.columns WHERE
+              - generic [ref=e243]: table_schema = 'public' AND table_name = 'hub_accounts' ORDER BY
+              - generic [ref=e245]: ordinal_position;
+            - textbox "Editor content" [active] [ref=e181]: SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'hub_accounts' ORDER BY ordinal_position;
+        - generic [ref=e184]:
+          - button "Save as snippet" [ref=e225] [cursor=pointer]
+          - button "Run" [ref=e185] [cursor=pointer]:
+            - generic [ref=e227]: Ctrl ↵
+  - generic:
+    - alert
+    - alert

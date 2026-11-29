@@ -1,0 +1,20 @@
+- iframe [ref=e4]:
+  - generic [ref=f1e1]:
+    - banner [ref=f1e2]:
+      - button "AppsHub" [ref=f1e3] [cursor=pointer]
+    - main [ref=f1e13]:
+      - generic [ref=f1e15]:
+        - tablist [ref=f1e16]:
+          - tab "Log In" [ref=f1e17] [cursor=pointer]
+          - tab "Sign Up" [ref=f1e18] [cursor=pointer]
+        - generic [ref=f1e19]:
+          - heading "Welcome Back" [level=1] [ref=f1e20]
+          - paragraph [ref=f1e21]: Log in using your registered account.
+          - generic [ref=f1e22]: Username
+          - textbox "Username" [ref=f1e23]:
+            - /placeholder: Enter username
+          - generic [ref=f1e24]: Password
+          - textbox "Password" [ref=f1e25]:
+            - /placeholder: Enter password
+          - paragraph [ref=f1e26]
+          - button "Log In" [ref=f1e27] [cursor=pointer]
