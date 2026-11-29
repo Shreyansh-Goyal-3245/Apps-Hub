@@ -659,6 +659,52 @@ export async function loginOnlineAccountFromSupabase(
   };
 }
 
+export async function fetchOnlineAccountFromSupabase(username: string): Promise<{
+  ok: boolean;
+  tablesReady: boolean;
+  notFound?: boolean;
+  account?: LoadedCloudAccount;
+  error?: string;
+}> {
+  await ensureSupabaseReady();
+  const usernameKey = toSafeAccountKey(username);
+  if (!usernameKey) return { ok: false, tablesReady: true, notFound: true };
+  const { data, error } = await supabase
+    .from('hub_accounts')
+    .select('*')
+    .eq('username_key', usernameKey)
+    .maybeSingle<HubAccountRow>();
+
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, tablesReady: false };
+    return { ok: false, tablesReady: true, error: error.message };
+  }
+
+  if (!data) {
+    return { ok: false, tablesReady: true, notFound: true };
+  }
+
+  const mod = resolveRowModeration(data);
+  return {
+    ok: true,
+    tablesReady: true,
+    account: {
+      accountKey: data.username_key,
+      username: data.username,
+      displayName: data.display_name || data.username,
+      avatar: data.avatar || '',
+      accountType: 'online',
+      role: data.role === 'admin' ? 'admin' : 'user',
+      theme: data.theme === 'dark' ? 'dark' : 'light',
+      agentDataPerm: typeof data.agent_data_perm === 'boolean' ? data.agent_data_perm : true,
+      moderationStatus: mod.moderationStatus,
+      banMessage: mod.banMessage,
+      suspendedUntilMs: mod.suspendedUntilMs,
+      buckets: data.buckets || {},
+    },
+  };
+}
+
 export async function fetchAccountRoleFromSupabase(usernameKey: string): Promise<'user' | 'admin'> {
   if (!usernameKey) return 'user';
   const { data, error } = await supabase

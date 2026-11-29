@@ -21,6 +21,7 @@ import {
   fetchChatMessagesFromSupabase,
   fetchChatsFromSupabase,
   fetchFriendshipsFromSupabase,
+  fetchOnlineAccountFromSupabase,
   fetchOnlineApps,
   loginOnlineAccountFromSupabase,
   moderateOnlineApp,
@@ -299,6 +300,28 @@ export default function App() {
         } catch (err) {
           postToHub({
             type: 'MYAPPS_FB_LOGIN_RESULT',
+            requestId: data.requestId || null,
+            ok: false,
+            tablesReady: tablesReadyRef.current,
+            error: formatReadableError(err),
+          });
+        }
+        return;
+      }
+
+      if (data.type === 'MYAPPS_FB_FETCH_ACCOUNT' && data.payload) {
+        try {
+          const username = String(data.payload.username || '');
+          const res = await fetchOnlineAccountFromSupabase(username);
+          tablesReadyRef.current = res.tablesReady;
+          postToHub({
+            type: 'MYAPPS_FB_FETCH_RESULT',
+            requestId: data.requestId || null,
+            ...res,
+          });
+        } catch (err) {
+          postToHub({
+            type: 'MYAPPS_FB_FETCH_RESULT',
             requestId: data.requestId || null,
             ok: false,
             tablesReady: tablesReadyRef.current,
@@ -913,7 +936,7 @@ export default function App() {
     <div className="w-full h-screen overflow-hidden m-0 p-0 bg-[#f3f5f9] dark:bg-[#111522]">
       <iframe
         ref={iframeRef}
-        src={`${import.meta.env.BASE_URL}assets/aistudio/My-Apps-Hub_f6c97383.html?v=202611290066`}
+        src={`${import.meta.env.BASE_URL}assets/aistudio/My-Apps-Hub_f6c97383.html?v=202611290068`}
         title="My Apps Hub"
         className="w-full h-full border-0 block"
         allow="camera; microphone; accelerometer; gyroscope; display-capture; gamepad; file-picker"

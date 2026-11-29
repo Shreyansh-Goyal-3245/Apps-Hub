@@ -7825,6 +7825,8 @@
     let activeRunningStoreStorageMode = "self";
     let nutriLoadedFor = null;
     let nutriLaunchFit = false;
+    let bootPullPending = false;
+    let applyingCloudData = false;
 
     function getUsers() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; }
@@ -14803,9 +14805,44 @@ If it IS a real publicly traded company, return STRICT JSON ONLY (no markdown, n
     }
 
     function fbSyncOnLogin() {
+      if (bootPullPending) return;
       if (!fbState.connected || !currentUser || !isCurrentAccountOnline()) return;
       fbSyncFullAccount(currentUser);
     }
+
+    /* ---------- Auto cloud sync: push every account/data change to Supabase ---------- */
+    let autoSyncTimer = null;
+    function scheduleCloudAutoSync() {
+      if (bootPullPending || applyingCloudData) return;
+      if (!fbState.connected || !currentUser || !isCurrentAccountOnline()) return;
+      if (autoSyncTimer) clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        autoSyncTimer = null;
+        try { if (typeof fbSyncFullAccount === "function") fbSyncFullAccount(currentUser); } catch {}
+      }, 1000);
+    }
+
+    (function installAutoSyncHook() {
+      try {
+        const origSetItem = localStorage.setItem.bind(localStorage);
+        const RELEVANT_PREFIXES = [
+          "custom_apps_", "notes_", "stocks_", "meditation_",
+          "shortcuts_", "app_privacy_", "nutritrack_", "storeappdata_"
+        ];
+        localStorage.setItem = function (key, value) {
+          origSetItem(key, value);
+          try {
+            if (applyingCloudData || bootPullPending) return;
+            const k = String(key);
+            if (k === USERS_KEY) { scheduleCloudAutoSync(); return; }
+            const lk = k.toLowerCase();
+            if (RELEVANT_PREFIXES.some(p => lk.startsWith(p))) {
+              scheduleCloudAutoSync();
+            }
+          } catch {}
+        };
+      } catch {}
+    })();
 
     function escHtml(val) {
       return String(val ?? "")
@@ -15462,6 +15499,7 @@ end $$;`;
 
     function applyRestoredCloudAccounts(cloudAccounts, overridePassword) {
       if (!Array.isArray(cloudAccounts)) return;
+      applyingCloudData = true;
       const users = getUsers();
       let firstRestoredUsername = null;
 
@@ -15542,6 +15580,7 @@ end $$;`;
           if (document.getElementById("nutritrackScreen")?.hidden !== false) resetNutriFrame();
         } catch {}
       }
+      applyingCloudData = false;
     }
 
     window.addEventListener("message", (event) => {
@@ -15586,7 +15625,7 @@ end $$;`;
         if (document.getElementById("messagesScreen")?.hidden === false) {
           renderMessagesScreen();
         }
-        if (fbState.connected && currentUser && isCurrentAccountOnline()) {
+        if (fbState.connected && currentUser && isCurrentAccountOnline() && !bootPullPending) {
           fbSyncFullAccount(currentUser);
         }
         return;
@@ -17835,7 +17874,21 @@ ${downloaded
       if (usersChanged) saveUsers(allUsers);
       if (stored && allUsers[stored.toLowerCase()]) {
         currentUser = stored;
-        onUserLoggedIn();
+        const storedIsOnline = allUsers[stored.toLowerCase()].accountType === "online";
+        if (storedIsOnline && typeof cloudRequest === "function") {
+          bootPullPending = true;
+          onUserLoggedIn();
+          cloudRequest("MYAPPS_FB_FETCH_ACCOUNT", { username: stored }, 6000).then(res => {
+            bootPullPending = false;
+            if (res && res.ok && res.account) {
+              applyRestoredCloudAccounts([res.account]);
+              try { updatePersonalizedUI(); } catch {}
+              try { renderManageAccountPage(); } catch {}
+            }
+          });
+        } else {
+          onUserLoggedIn();
+        }
       } else {
         currentUser = null;
         updatePersonalizedUI();
