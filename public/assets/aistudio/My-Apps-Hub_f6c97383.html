@@ -12473,6 +12473,16 @@ ${closeScript}`;
         return;
       }
 
+      if (app.mode === "link") {
+        const safeUrl = sanitizeExternalAppUrl(app.appUrl);
+        if (safeUrl) {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        } else {
+          showToast("Invalid Online Link URL for this app.");
+        }
+        return;
+      }
+
       if (openLinkBtn) {
         openLinkBtn.hidden = true;
         openLinkBtn.href = "#";
@@ -12862,7 +12872,7 @@ ${closeScript}`;
             : app.storeRemoved
             ? "Removed"
             : app.mode === "link"
-            ? "Online Link"
+            ? ""
             : app.mode === "multi"
             ? "HTML·CSS·JS"
             : "HTML";
@@ -12870,7 +12880,7 @@ ${closeScript}`;
             ? `Suspended until ${typeof formatModerationDate === "function" ? formatModerationDate(app.suspendedUntilMs) : new Date(app.suspendedUntilMs).toLocaleString()}: ${app.removedReason || "Admin suspension"}`
             : `Removed by Admin: ${app.removedReason || "No longer available"}`;
           card.innerHTML = `
-            <span class="custom-app-mode-pill" ${app.storeRemoved ? 'style="color:var(--danger);border-color:rgba(239,68,68,0.4);"' : ""}>${app.isStoreApp ? "🛒 " : ""}${modeLabel}</span>
+            <span class="custom-app-mode-pill" ${app.storeRemoved ? 'style="color:var(--danger);border-color:rgba(239,68,68,0.4);"' : ""} ${!modeLabel ? "hidden" : ""}>${app.isStoreApp && modeLabel ? "🛒 " : ""}${modeLabel}</span>
             <div class="custom-app-actions">
               ${app.isStoreApp ? "" : `<span role="button" tabindex="0" class="custom-app-action-btn edit" title="Edit app" aria-label="Edit app">✏️</span>`}
               <span role="button" tabindex="0" class="custom-app-action-btn delete" title="Remove app" aria-label="Remove app">🗑️</span>
@@ -16572,7 +16582,7 @@ end $$;`;
             </div>
           </div>
           <div class="oapp-meta-badges">
-            <span class="oapp-meta-badge ${app.sourceMode === "link" ? "link" : ""}">${escHtml(typeText)}</span>
+            ${app.sourceMode === "link" ? "" : `<span class="oapp-meta-badge">${escHtml(typeText)}</span>`}
             <span class="oapp-meta-badge ${app.dataStorageMode === "hub_supabase" ? "cloud" : ""}">${escHtml(storageText)}</span>
           </div>
           <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45;">${escHtml(app.description || (app.sourceMode === "link" ? "Hosted external web app" : "Community HTML/JS app"))}</p>
@@ -16737,7 +16747,7 @@ ${downloaded
             </div>
           ` : ""}
           <div class="oapp-meta-badges">
-            <span class="oapp-meta-badge ${previewSrc.sourceMode === "link" ? "link" : ""}">${escHtml(typeText)}</span>
+            ${previewSrc.sourceMode === "link" ? "" : `<span class="oapp-meta-badge">${escHtml(typeText)}</span>`}
             <span class="oapp-meta-badge ${previewSrc.dataStorageMode === "hub_supabase" ? "cloud" : ""}">${escHtml(storageText)}</span>
           </div>
           ${app.hasPendingUpdate ? `<div style="font-size:11.5px;font-weight:700;color:var(--warning);">⏳ Staged update awaiting Admin approval</div>` : ""}
