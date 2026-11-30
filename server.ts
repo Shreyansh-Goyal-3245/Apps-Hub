@@ -78,6 +78,8 @@ function applyCustomAuthHeaders(
     headers["Authorization"] = `Bearer ${apiKey}`;
   } else if (apiFormat === "anthropic") {
     headers["x-api-key"] = apiKey;
+  } else if (apiFormat === "gemini") {
+    headers["x-goog-api-key"] = apiKey;
   }
   if (apiFormat === "anthropic") {
     headers["anthropic-version"] = headers["anthropic-version"] || "2023-06-01";
@@ -251,34 +253,23 @@ async function startServer() {
         !baseUrl && !authHeader && Object.keys(extraHeaders).length === 0 && provider !== "custom";
 
       if (isBuiltInDefault && provider === "gemini") {
-        const gemModel = model || "gemini-3.8-flash";
-        if (apiKey.startsWith("AQ.")) {
-          const url = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
-            gemModel
-          )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          resp = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: "ok" }] }],
-              generationConfig: { maxOutputTokens: 1 },
-            }),
-            signal: ctrl.signal,
-          });
-        } else {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-            gemModel
-          )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          resp = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: "ok" }] }],
-              generationConfig: { maxOutputTokens: 1 },
-            }),
-            signal: ctrl.signal,
-          });
-        }
+        const gemModel = model || "gemini-2.5-flash";
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          gemModel
+        )}:generateContent`;
+        resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: "ok" }] }],
+            generationConfig: { maxOutputTokens: 1 },
+          }),
+          signal: ctrl.signal,
+        });
         if (!resp.ok) {
           const err = await parseErrorMessage(resp, "Gemini API");
           res.status(resp.status).json({
@@ -378,14 +369,8 @@ async function startServer() {
           return;
         }
       } else {
-        const resolvedBase =
-          provider === "gemini" &&
-          apiKey.startsWith("AQ.") &&
-          baseUrl === "https://generativelanguage.googleapis.com/v1beta"
-            ? "https://aiplatform.googleapis.com/v1/publishers/google"
-            : baseUrl;
         const effectiveBase =
-          resolvedBase ||
+          baseUrl ||
           (provider === "groq"
             ? "https://api.groq.com/openai/v1"
             : provider === "deepseek"
@@ -395,9 +380,7 @@ async function startServer() {
             : provider === "claude"
             ? "https://api.anthropic.com/v1"
             : provider === "gemini"
-            ? apiKey.startsWith("AQ.")
-              ? "https://aiplatform.googleapis.com/v1/publishers/google"
-              : "https://generativelanguage.googleapis.com/v1beta"
+            ? "https://generativelanguage.googleapis.com/v1beta"
             : "https://api.openai.com/v1");
 
         const headers: Record<string, string> = {
@@ -407,8 +390,8 @@ async function startServer() {
         applyCustomAuthHeaders(headers, apiKey, apiFormat, authHeader, authPrefix, extraHeaders);
 
         if (apiFormat === "gemini") {
-          const testModel = model || "gemini-3.8-flash";
-          const url = buildGeminiCustomUrl(effectiveBase, testModel, "generateContent", apiKey, Boolean(authHeader));
+          const testModel = model || "gemini-2.5-flash";
+          const url = buildGeminiCustomUrl(effectiveBase, testModel, "generateContent", apiKey, true);
           resp = await fetch(url, {
             method: "POST",
             headers: { ...headers, "Content-Type": "application/json" },
@@ -485,7 +468,7 @@ async function startServer() {
     const provider = normalizeProvider(req.body?.provider);
     const apiKey = String(req.body?.apiKey || "").trim();
     const defaultChatModels: Record<string, string> = {
-      gemini: "gemini-3.8-flash",
+      gemini: "gemini-2.5-flash",
       openai: "gpt-4o-mini",
       claude: "claude-sonnet-4-20250514",
       groq: "llama-3.3-70b-versatile",
@@ -493,7 +476,7 @@ async function startServer() {
       openrouter: "openrouter/auto",
       custom: "gpt-4o-mini",
     };
-    const model = String(req.body?.model || "").trim() || defaultChatModels[provider] || "gemini-3.8-flash";
+    const model = String(req.body?.model || "").trim() || defaultChatModels[provider] || "gemini-2.5-flash";
     const rawBaseUrl = String(req.body?.baseUrl || "").trim();
     const baseUrl = rawBaseUrl ? normalizeCustomBaseUrl(rawBaseUrl) : "";
     const apiFormat = resolveApiFormat(provider, req.body?.apiFormat);
@@ -534,17 +517,9 @@ async function startServer() {
 
       if (apiFormat === "gemini") {
         const action = wantsStream ? "streamGenerateContent" : "generateContent";
-        const defaultBase = apiKey.startsWith("AQ.")
-          ? "https://aiplatform.googleapis.com/v1/publishers/google"
-          : "https://generativelanguage.googleapis.com/v1beta";
-        const resolvedBase =
-          provider === "gemini" &&
-          apiKey.startsWith("AQ.") &&
-          baseUrl === "https://generativelanguage.googleapis.com/v1beta"
-            ? "https://aiplatform.googleapis.com/v1/publishers/google"
-            : baseUrl;
-        const effectiveBase = resolvedBase || defaultBase;
-        const useHeaderAuth = Boolean(authHeader);
+        const defaultBase = "https://generativelanguage.googleapis.com/v1beta";
+        const effectiveBase = baseUrl || defaultBase;
+        const useHeaderAuth = true;
         const url = buildGeminiCustomUrl(effectiveBase, model, action, apiKey, useHeaderAuth);
 
         const contents = messages.map((m) => ({
