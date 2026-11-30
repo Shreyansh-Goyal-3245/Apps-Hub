@@ -11,6 +11,7 @@ export const VALID_BUCKETS = [
   'calculator',
   'nutritrack',
   'storeAppData',
+  'agent',
 ] as const;
 
 export type BucketName = (typeof VALID_BUCKETS)[number];
@@ -939,6 +940,75 @@ export async function syncSingleBucketToSupabase(
   if (!VALID_BUCKETS.includes(bucketName)) return { role: 'user' };
   const res = await syncOnlineAccountToSupabase(meta, { [bucketName]: payload });
   return { role: res.role === 'admin' ? 'admin' : 'user' };
+}
+
+/* ---------- Agent Data (Chats + Memory) Sync ---------- */
+
+export interface AgentChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface AgentChat {
+  id: string;
+  title: string;
+  messages: AgentChatMessage[];
+  updatedAt: number;
+}
+
+export interface AgentDataPayload {
+  chats: AgentChat[];
+  activeChatId: string | null;
+  memories: string[];
+}
+
+export async function compressAgentData(payload: AgentDataPayload): Promise<string> {
+  const json = JSON.stringify(payload);
+  return await compressTextGzip(json);
+}
+
+export async function decompressAgentData(compressed: string): Promise<AgentDataPayload | null> {
+  try {
+    const json = await decompressTextGzip(compressed);
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+export async function syncAgentDataToSupabase(
+  meta: HubAccountMeta,
+  payload: AgentDataPayload
+): Promise<{ ok: boolean; tablesReady: boolean; role?: 'user' | 'admin'; error?: string }> {
+  const compressed = await compressAgentData(payload);
+  const result = await syncSingleBucketToSupabase(meta, 'agent', { settings: { data: compressed } });
+  return { ok: true, tablesReady: true, role: result.role };
+}
+
+export async function loadAgentDataFromSupabase(username: string): Promise<{
+  ok: boolean;
+  tablesReady: boolean;
+  data?: AgentDataPayload;
+  error?: string;
+}> {
+  await ensureSupabaseReady();
+  const usernameKey = toSafeAccountKey(username);
+  if (!usernameKey) return { ok: false, tablesReady: true, error: 'Invalid username' };
+  const { data, error } = await supabase
+    .from('hub_accounts')
+    .select('buckets')
+    .eq('username_key', usernameKey)
+    .maybeSingle<Pick<HubAccountRow, 'buckets'>>();
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, tablesReady: false };
+    return { ok: false, tablesReady: true, error: error.message };
+  }
+  if (!data?.buckets?.agent?.settings?.data) {
+    return { ok: true, tablesReady: true, data: { chats: [], activeChatId: null, memories: [] } };
+  }
+  const compressedData = data.buckets.agent.settings.data as string;
+  const decompressed = await decompressAgentData(compressedData);
+  return { ok: true, tablesReady: true, data: decompressed || { chats: [], activeChatId: null, memories: [] } };
 }
 
 export async function deleteOnlineAccountFromSupabase(username: string): Promise<void> {

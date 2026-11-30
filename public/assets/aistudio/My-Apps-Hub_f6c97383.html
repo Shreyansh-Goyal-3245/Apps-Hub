@@ -12235,6 +12235,7 @@
       const key = getAgentChatsKey();
       if (!key) return;
       try { localStorage.setItem(key, JSON.stringify(Array.isArray(chats) ? chats : [])); } catch {}
+      syncAgentDataToCloud();
     }
     function getActiveAgentChatId() {
       const key = getAgentActiveChatKey();
@@ -12245,6 +12246,7 @@
       const key = getAgentActiveChatKey();
       if (!key) return;
       try { if (id) localStorage.setItem(key, id); else localStorage.removeItem(key); } catch {}
+      syncAgentDataToCloud();
     }
     function getAgentMemories() {
       const key = getAgentMemoryKey();
@@ -12256,11 +12258,93 @@
       if (!key) return;
       try { localStorage.setItem(key, JSON.stringify((Array.isArray(list) ? list : []).filter(x => typeof x === "string"))); } catch {}
       updateAgentMemoryCountLabel();
+      syncAgentDataToCloud();
     }
     function updateAgentMemoryCountLabel() {
       const el = document.getElementById("agentMemoriesCountLabel");
       if (el) el.textContent = "Memory (" + getAgentMemories().length + ")";
     }
+
+    const AGENT_GZ_PREFIX = 'gz:';
+
+    function agentBytesToBase64(bytes) {
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function agentBase64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+      }
+      return out;
+    }
+
+    async function agentDecompressGzip(stored) {
+      const raw = String(stored || '');
+      if (!raw.startsWith(AGENT_GZ_PREFIX) || typeof DecompressionStream === 'undefined') {
+        return raw;
+      }
+      try {
+        const bytes = agentBase64ToBytes(raw.slice(AGENT_GZ_PREFIX.length));
+        const stream = new DecompressionStream('gzip');
+        const writer = stream.writable.getWriter();
+        await writer.write(new Uint8Array(bytes));
+        await writer.close();
+        const buf = await new Response(stream.readable).arrayBuffer();
+        return new TextDecoder().decode(buf);
+      } catch {
+        return raw;
+      }
+    }
+
+    async function loadAgentDataFromCloud() {
+      if (!currentUser) return null;
+      const agentData = readAgentDataMap(currentUser);
+      if (!agentData?.data) return null;
+      try {
+        const json = await agentDecompressGzip(agentData.data);
+        return JSON.parse(json);
+      } catch {
+        return null;
+      }
+    }
+
+    async function agentCompressGzip(rawText) {
+      const text = String(rawText || '');
+      if (text.length < 64 || typeof CompressionStream === 'undefined') {
+        return text;
+      }
+      try {
+        const stream = new CompressionStream('gzip');
+        const writer = stream.writable.getWriter();
+        await writer.write(new TextEncoder().encode(text));
+        await writer.close();
+        const buf = await new Response(stream.readable).arrayBuffer();
+        const packed = AGENT_GZ_PREFIX + agentBytesToBase64(new Uint8Array(buf));
+        return packed.length < text.length ? packed : text;
+      } catch {
+        return text;
+      }
+    }
+
+    async function syncAgentDataToCloud() {
+      if (!currentUser || !isCurrentAccountOnline() || !fbState.connected) return;
+      const chats = getAgentChats();
+      const activeId = getActiveAgentChatId();
+      const memories = getAgentMemories();
+      const payload = { chats, activeChatId: activeId, memories };
+      const json = JSON.stringify(payload);
+      const compressed = await agentCompressGzip(json);
+      writeAgentDataMap(currentUser, { data: compressed });
+      try { fbSyncBucket('agent', { settings: { data: compressed } }); } catch {}
+    }
+
     function newAgentChatId() {
       return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
     }
@@ -12313,23 +12397,50 @@
     }
     function ensureAgentChatsLoaded() {
       if (isAgentGenerating) { renderAgentChatsList(); return; }
+      
+      // Load from cloud if local is empty and we have an online account
       let chats = getAgentChats();
       let activeId = getActiveAgentChatId();
-      if (!chats.length) {
-        activeId = newAgentChatId();
-        chats = [{ id: activeId, title: "New Chat", messages: [], updatedAt: Date.now() }];
-        saveAgentChats(chats);
-        setActiveAgentChatId(activeId);
+      let memories = getAgentMemories();
+      
+      if (!chats.length && !memories.length && currentUser && isCurrentAccountOnline()) {
+        loadAgentDataFromCloud().then(cloudData => {
+          if (cloudData && (cloudData.chats?.length || cloudData.memories?.length)) {
+            if (cloudData.chats?.length) saveAgentChats(cloudData.chats);
+            if (cloudData.memories?.length) saveAgentMemories(cloudData.memories);
+            if (cloudData.activeChatId) setActiveAgentChatId(cloudData.activeChatId);
+            
+            // Reload after sync
+            chats = getAgentChats();
+            activeId = getActiveAgentChatId();
+            memories = getAgentMemories();
+            finishAgentLoad();
+          } else {
+            finishAgentLoad();
+          }
+        }).catch(() => finishAgentLoad());
+        return;
       }
-      if (!activeId || !chats.find(c => c.id === activeId)) {
-        activeId = chats[0].id;
-        setActiveAgentChatId(activeId);
+      
+      finishAgentLoad();
+      
+      function finishAgentLoad() {
+        if (!chats.length) {
+          activeId = newAgentChatId();
+          chats = [{ id: activeId, title: "New Chat", messages: [], updatedAt: Date.now() }];
+          saveAgentChats(chats);
+          setActiveAgentChatId(activeId);
+        }
+        if (!activeId || !chats.find(c => c.id === activeId)) {
+          activeId = chats[0].id;
+          setActiveAgentChatId(activeId);
+        }
+        const active = chats.find(c => c.id === activeId);
+        agentConversation = active && Array.isArray(active.messages) ? active.messages : [];
+        renderAgentChatsList();
+        renderAgentMessagesFromConversation();
+        updateAgentMemoryCountLabel();
       }
-      const active = chats.find(c => c.id === activeId);
-      agentConversation = active && Array.isArray(active.messages) ? active.messages : [];
-      renderAgentChatsList();
-      renderAgentMessagesFromConversation();
-      updateAgentMemoryCountLabel();
     }
     function createNewAgentChat() {
       try { if (isAgentGenerating) stopAgentGeneration(); } catch {}
@@ -12479,6 +12590,31 @@
       const key = getStoreAppDataKey(username);
       if (!key) return;
       const clean = map && typeof map === "object" && !Array.isArray(map) ? map : {};
+      try {
+        localStorage.setItem(key, JSON.stringify(clean));
+      } catch {}
+    }
+
+    function getAgentDataKey(username) {
+      const target = username || currentUser || "";
+      return target ? "agent_data_" + String(target).toLowerCase() : "";
+    }
+
+    function readAgentDataMap(username) {
+      const key = getAgentDataKey(username);
+      if (!key) return { data: "" };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "{}");
+        return parsed && typeof parsed === "object" ? parsed : { data: "" };
+      } catch {
+        return { data: "" };
+      }
+    }
+
+    function writeAgentDataMap(username, data) {
+      const key = getAgentDataKey(username);
+      if (!key) return;
+      const clean = data && typeof data === "object" ? data : { data: "" };
       try {
         localStorage.setItem(key, JSON.stringify(clean));
       } catch {}
@@ -14997,6 +15133,7 @@ If it IS a real publicly traded company, return STRICT JSON ONLY (no markdown, n
       } catch {}
       const nutriMap = readNutritrackSettingsMap(uname);
       const storeDataMap = readStoreAppDataMap(uname);
+      const agentData = readAgentDataMap(uname);
 
       postToFirebaseBridge({
         type: "MYAPPS_FB_SYNC_ACCOUNT",
@@ -15020,7 +15157,8 @@ If it IS a real publicly traded company, return STRICT JSON ONLY (no markdown, n
             shortcuts: { items: Array.isArray(shortcutsArr) ? shortcutsArr : [] },
             appPrivacy: { settings: privacyObj },
             nutritrack: { settings: nutriMap },
-            storeAppData: { settings: storeDataMap }
+            storeAppData: { settings: storeDataMap },
+            agent: { settings: agentData }
           }
         }
       });
@@ -15057,7 +15195,8 @@ If it IS a real publicly traded company, return STRICT JSON ONLY (no markdown, n
         const origSetItem = localStorage.setItem.bind(localStorage);
         const RELEVANT_PREFIXES = [
           "custom_apps_", "notes_", "stocks_", "meditation_",
-          "shortcuts_", "app_privacy_", "nutritrack_", "storeappdata_"
+          "shortcuts_", "app_privacy_", "nutritrack_", "storeappdata_",
+          "agent_data_"
         ];
         localStorage.setItem = function (key, value) {
           origSetItem(key, value);
@@ -15795,6 +15934,9 @@ end $$;`;
         }
         if (b.nutritrack?.settings && typeof b.nutritrack.settings === "object") {
           writeNutritrackSettingsMap(acc.username, b.nutritrack.settings);
+        }
+        if (b.agent?.settings && typeof b.agent.settings === "object" && b.agent.settings.data) {
+          writeAgentDataMap(acc.username, b.agent.settings);
         }
       });
 
