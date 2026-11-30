@@ -143,6 +143,13 @@ function buildAnthropicEndpoints(cleanBase: string): { messagesUrl: string; mode
   };
 }
 
+function resolveGeminiBaseUrl(rawBase: string): string {
+  const b = String(rawBase || "").trim().replace(/\/+$/, "");
+  if (!b) return "";
+  if (/^https?:\/\/aiplatform\.googleapis\.com\//i.test(b)) return "";
+  return b;
+}
+
 function buildGeminiCustomUrl(
   cleanBase: string,
   model: string,
@@ -253,7 +260,7 @@ async function startServer() {
         !baseUrl && !authHeader && Object.keys(extraHeaders).length === 0 && provider !== "custom";
 
       if (isBuiltInDefault && provider === "gemini") {
-        const gemModel = model || "gemini-2.5-flash";
+        const gemModel = model || "gemini-3.6-flash";
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
           gemModel
         )}:generateContent`;
@@ -370,7 +377,7 @@ async function startServer() {
         }
       } else {
         const effectiveBase =
-          baseUrl ||
+          (provider === "gemini" ? resolveGeminiBaseUrl(baseUrl) : baseUrl) ||
           (provider === "groq"
             ? "https://api.groq.com/openai/v1"
             : provider === "deepseek"
@@ -390,7 +397,7 @@ async function startServer() {
         applyCustomAuthHeaders(headers, apiKey, apiFormat, authHeader, authPrefix, extraHeaders);
 
         if (apiFormat === "gemini") {
-          const testModel = model || "gemini-2.5-flash";
+          const testModel = model || "gemini-3.6-flash";
           const url = buildGeminiCustomUrl(effectiveBase, testModel, "generateContent", apiKey, true);
           resp = await fetch(url, {
             method: "POST",
@@ -468,7 +475,7 @@ async function startServer() {
     const provider = normalizeProvider(req.body?.provider);
     const apiKey = String(req.body?.apiKey || "").trim();
     const defaultChatModels: Record<string, string> = {
-      gemini: "gemini-2.5-flash",
+      gemini: "gemini-3.6-flash",
       openai: "gpt-4o-mini",
       claude: "claude-sonnet-4-20250514",
       groq: "llama-3.3-70b-versatile",
@@ -476,7 +483,7 @@ async function startServer() {
       openrouter: "openrouter/auto",
       custom: "gpt-4o-mini",
     };
-    const model = String(req.body?.model || "").trim() || defaultChatModels[provider] || "gemini-2.5-flash";
+    const model = String(req.body?.model || "").trim() || defaultChatModels[provider] || "gemini-3.6-flash";
     const rawBaseUrl = String(req.body?.baseUrl || "").trim();
     const baseUrl = rawBaseUrl ? normalizeCustomBaseUrl(rawBaseUrl) : "";
     const apiFormat = resolveApiFormat(provider, req.body?.apiFormat);
@@ -518,7 +525,7 @@ async function startServer() {
       if (apiFormat === "gemini") {
         const action = wantsStream ? "streamGenerateContent" : "generateContent";
         const defaultBase = "https://generativelanguage.googleapis.com/v1beta";
-        const effectiveBase = baseUrl || defaultBase;
+        const effectiveBase = resolveGeminiBaseUrl(baseUrl) || defaultBase;
         const useHeaderAuth = true;
         const url = buildGeminiCustomUrl(effectiveBase, model, action, apiKey, useHeaderAuth);
 
