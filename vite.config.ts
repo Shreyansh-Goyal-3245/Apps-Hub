@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_PAGES === 'true' ? '/AppsHub/' : '/',
+    base: process.env.GITHUB_PAGES === 'true' ? '/Apps-Hub/' : '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
