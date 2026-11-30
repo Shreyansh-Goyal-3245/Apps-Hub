@@ -12076,7 +12076,11 @@
       const speedDirective = isAgentFastMode
         ? " Keep replies concise and direct (1-3 sentences for greetings or simple questions)."
         : "";
-      const systemPrompt = `You are the user's helpful AppsHub AI inside My Apps Hub. You are capable, polite, concise, and proactive.${speedDirective}${dataContextPrompt}`;
+      const memList = getAgentMemories();
+      const memoryDirective = memList.length
+        ? `\n\n[LONG-TERM MEMORY about the user]\n${memList.map((m, i) => `${i + 1}. ${m}`).join("\n")}\nUse these saved facts to personalize your replies.`
+        : "";
+      const systemPrompt = `You are the user's helpful AppsHub AI inside My Apps Hub. You are capable, polite, concise, and proactive.${speedDirective}${dataContextPrompt}${memoryDirective}`;
       const effectiveModel = (activeKeyObj && activeKeyObj.model)
         ? activeKeyObj.model
         : ((prov.id === "groq" && isAgentFastMode) ? "llama-3.1-8b-instant" : prov.model);
@@ -12160,6 +12164,7 @@
       } finally {
         agentAbortController = null;
         setAgentGeneratingUI(false);
+        try { persistActiveAgentChat(); } catch {}
       }
     }
 
@@ -12171,6 +12176,7 @@
         if (agentMessagesEl) {
           agentMessagesEl.innerHTML = '<div class="agent-msg bot"><div class="agent-avatar">🤖</div><div class="agent-bubble"><p><strong>Conversation cleared.</strong></p><p>Ask me anything or pick a quick action below to get started.</p></div></div>';
         }
+        try { persistActiveAgentChat(); } catch {}
         showToast("Agent chat cleared.");
       });
     }
@@ -12201,6 +12207,239 @@
           sendAgentMessage();
         }
       });
+    });
+
+    /* ---------- AppsHub AI: Multi-Chat + Memory Management ---------- */
+    const AGENT_CHATS_PREFIX = "agent_chats_";
+    const AGENT_ACTIVE_CHAT_PREFIX = "agent_active_chat_";
+    const AGENT_MEMORY_PREFIX = "agent_memory_";
+
+    function agentUserBase() { return currentUser ? String(currentUser).toLowerCase() : "guest"; }
+    function getAgentChatsKey() { return currentUser ? AGENT_CHATS_PREFIX + agentUserBase() : ""; }
+    function getAgentActiveChatKey() { return currentUser ? AGENT_ACTIVE_CHAT_PREFIX + agentUserBase() : ""; }
+    function getAgentMemoryKey() { return currentUser ? AGENT_MEMORY_PREFIX + agentUserBase() : ""; }
+
+    function getAgentChats() {
+      const key = getAgentChatsKey();
+      if (!key) return [];
+      try { const p = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(p) ? p : []; } catch { return []; }
+    }
+    function saveAgentChats(chats) {
+      const key = getAgentChatsKey();
+      if (!key) return;
+      try { localStorage.setItem(key, JSON.stringify(Array.isArray(chats) ? chats : [])); } catch {}
+    }
+    function getActiveAgentChatId() {
+      const key = getAgentActiveChatKey();
+      if (!key) return null;
+      try { return localStorage.getItem(key) || null; } catch { return null; }
+    }
+    function setActiveAgentChatId(id) {
+      const key = getAgentActiveChatKey();
+      if (!key) return;
+      try { if (id) localStorage.setItem(key, id); else localStorage.removeItem(key); } catch {}
+    }
+    function getAgentMemories() {
+      const key = getAgentMemoryKey();
+      if (!key) return [];
+      try { const p = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(p) ? p.filter(x => typeof x === "string") : []; } catch { return []; }
+    }
+    function saveAgentMemories(list) {
+      const key = getAgentMemoryKey();
+      if (!key) return;
+      try { localStorage.setItem(key, JSON.stringify((Array.isArray(list) ? list : []).filter(x => typeof x === "string"))); } catch {}
+      updateAgentMemoryCountLabel();
+    }
+    function updateAgentMemoryCountLabel() {
+      const el = document.getElementById("agentMemoriesCountLabel");
+      if (el) el.textContent = "Memory (" + getAgentMemories().length + ")";
+    }
+    function newAgentChatId() {
+      return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+    function persistActiveAgentChat() {
+      const chats = getAgentChats();
+      const activeId = getActiveAgentChatId();
+      const active = activeId ? chats.find(c => c.id === activeId) : null;
+      if (!active) return;
+      active.messages = agentConversation.map(m => ({ role: m.role, content: m.content }));
+      const firstUser = agentConversation.find(m => m.role === "user");
+      active.title = firstUser ? (String(firstUser.content).slice(0, 40) || "New Chat") : "New Chat";
+      active.updatedAt = Date.now();
+      saveAgentChats(chats);
+      renderAgentChatsList();
+    }
+    function renderAgentMessagesFromConversation() {
+      if (!agentMessagesEl) return;
+      if (!agentConversation.length) {
+        agentMessagesEl.innerHTML = '<div class="agent-msg bot"><div class="agent-avatar">🤖</div><div class="agent-bubble"><p><strong>Welcome back! I\'m your AppsHub AI.</strong></p><p>Ask me anything or pick a quick action below. Your chats and memory are saved to your account.</p></div></div>';
+        return;
+      }
+      agentMessagesEl.innerHTML = "";
+      agentConversation.forEach(m => {
+        if (m && (m.role === "user" || m.role === "assistant")) appendAgentMessage(m.role, m.content);
+      });
+    }
+    function renderAgentChatsList() {
+      const listEl = document.getElementById("agentChatsList");
+      if (!listEl) return;
+      const chats = getAgentChats().slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const activeId = getActiveAgentChatId();
+      if (!chats.length) { listEl.innerHTML = '<p class="hint" style="margin:0;">No chats yet.</p>'; return; }
+      listEl.innerHTML = chats.map(c => `
+        <div class="agent-chat-item ${c.id === activeId ? "active" : ""}" data-chat-id="${escHtml(c.id)}" style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid ${c.id === activeId ? "var(--accent)" : "var(--border)"};background:${c.id === activeId ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "var(--surface)"};">
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;">💬 ${escHtml(c.title || "New Chat")}</span>
+          <button type="button" class="tool-button agent-chat-del" data-chat-del="${escHtml(c.id)}" title="Delete chat" style="padding:2px 6px;font-size:11px;">🗑️</button>
+        </div>`).join("");
+      listEl.querySelectorAll(".agent-chat-item").forEach(el => {
+        el.addEventListener("click", (e) => {
+          if (e.target.closest(".agent-chat-del")) return;
+          switchAgentChat(el.getAttribute("data-chat-id"));
+        });
+      });
+      listEl.querySelectorAll(".agent-chat-del").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteAgentChat(btn.getAttribute("data-chat-del"));
+        });
+      });
+    }
+    function ensureAgentChatsLoaded() {
+      if (isAgentGenerating) { renderAgentChatsList(); return; }
+      let chats = getAgentChats();
+      let activeId = getActiveAgentChatId();
+      if (!chats.length) {
+        activeId = newAgentChatId();
+        chats = [{ id: activeId, title: "New Chat", messages: [], updatedAt: Date.now() }];
+        saveAgentChats(chats);
+        setActiveAgentChatId(activeId);
+      }
+      if (!activeId || !chats.find(c => c.id === activeId)) {
+        activeId = chats[0].id;
+        setActiveAgentChatId(activeId);
+      }
+      const active = chats.find(c => c.id === activeId);
+      agentConversation = active && Array.isArray(active.messages) ? active.messages : [];
+      renderAgentChatsList();
+      renderAgentMessagesFromConversation();
+      updateAgentMemoryCountLabel();
+    }
+    function createNewAgentChat() {
+      try { if (isAgentGenerating) stopAgentGeneration(); } catch {}
+      const chats = getAgentChats();
+      const id = newAgentChatId();
+      chats.unshift({ id, title: "New Chat", messages: [], updatedAt: Date.now() });
+      saveAgentChats(chats);
+      setActiveAgentChatId(id);
+      agentConversation = [];
+      renderAgentChatsList();
+      renderAgentMessagesFromConversation();
+      try { if (agentInput) agentInput.focus(); } catch {}
+      showToast("Started a new chat.");
+    }
+    function switchAgentChat(id) {
+      try { if (isAgentGenerating) stopAgentGeneration(); } catch {}
+      const chats = getAgentChats();
+      const target = chats.find(c => c.id === id);
+      if (!target) return;
+      setActiveAgentChatId(id);
+      agentConversation = Array.isArray(target.messages) ? target.messages : [];
+      renderAgentChatsList();
+      renderAgentMessagesFromConversation();
+      closeAgentSidebarOnMobile();
+    }
+    function deleteAgentChat(id) {
+      let chats = getAgentChats().filter(c => c.id !== id);
+      if (!chats.length) {
+        const nid = newAgentChatId();
+        chats = [{ id: nid, title: "New Chat", messages: [], updatedAt: Date.now() }];
+      }
+      saveAgentChats(chats);
+      let activeId = getActiveAgentChatId();
+      if (!activeId || !chats.find(c => c.id === activeId)) activeId = chats[0].id;
+      setActiveAgentChatId(activeId);
+      const active = chats.find(c => c.id === activeId) || chats[0];
+      agentConversation = Array.isArray(active.messages) ? active.messages : [];
+      renderAgentChatsList();
+      renderAgentMessagesFromConversation();
+    }
+    function toggleAgentSidebar() {
+      const layout = document.getElementById("agentWorkspaceLayout");
+      if (!layout) return;
+      if (window.matchMedia("(max-width: 860px)").matches) {
+        layout.classList.toggle("mobile-sidebar-open");
+      } else {
+        layout.classList.toggle("sidebar-collapsed");
+      }
+    }
+    function closeAgentSidebarOnMobile() {
+      const layout = document.getElementById("agentWorkspaceLayout");
+      if (layout && window.matchMedia("(max-width: 860px)").matches) layout.classList.remove("mobile-sidebar-open");
+    }
+    document.getElementById("btnAgentToggleChats")?.addEventListener("click", toggleAgentSidebar);
+    document.getElementById("btnAgentNewChat")?.addEventListener("click", createNewAgentChat);
+    document.getElementById("btnAgentSidebarNewChat")?.addEventListener("click", createNewAgentChat);
+    document.getElementById("agentSidebarBackdrop")?.addEventListener("click", closeAgentSidebarOnMobile);
+
+    function renderAgentMemoriesList() {
+      const listEl = document.getElementById("agentMemoriesList");
+      if (!listEl) return;
+      const mems = getAgentMemories();
+      if (!mems.length) { listEl.innerHTML = '<p class="hint" style="margin:0;">No saved memories yet. Add facts you want AppsHub AI to always remember.</p>'; return; }
+      listEl.innerHTML = mems.map((txt, i) => `
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);">
+          <span style="flex:1;font-size:13px;">🧠 ${escHtml(txt)}</span>
+          <button type="button" class="tool-button agent-mem-del" data-mem-idx="${i}" title="Delete memory" style="padding:3px 7px;font-size:11px;">🗑️</button>
+        </div>`).join("");
+      listEl.querySelectorAll(".agent-mem-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-mem-idx"));
+          const cur = getAgentMemories();
+          cur.splice(idx, 1);
+          saveAgentMemories(cur);
+          renderAgentMemoriesList();
+        });
+      });
+    }
+    function openAgentMemoriesModal() {
+      renderAgentMemoriesList();
+      updateAgentMemoryCountLabel();
+      const m = document.getElementById("agentMemoriesModal");
+      if (m) m.hidden = false;
+    }
+    function closeAgentMemoriesModal() {
+      const m = document.getElementById("agentMemoriesModal");
+      if (m) m.hidden = true;
+    }
+    document.getElementById("btnAgentMemories")?.addEventListener("click", openAgentMemoriesModal);
+    document.getElementById("btnAgentSidebarMemories")?.addEventListener("click", openAgentMemoriesModal);
+    document.getElementById("agentMemoriesModalClose")?.addEventListener("click", closeAgentMemoriesModal);
+    document.getElementById("btnCloseAgentMemoriesModal")?.addEventListener("click", closeAgentMemoriesModal);
+    document.getElementById("btnAddAgentMemory")?.addEventListener("click", () => {
+      const inp = document.getElementById("newAgentMemoryInput");
+      const val = (inp?.value || "").trim();
+      if (!val) { showToast("Type a fact to remember first."); return; }
+      const cur = getAgentMemories();
+      cur.push(val);
+      saveAgentMemories(cur);
+      if (inp) inp.value = "";
+      renderAgentMemoriesList();
+      showToast("Memory saved.");
+    });
+    document.getElementById("newAgentMemoryInput")?.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnAddAgentMemory")?.click(); }
+    });
+    document.getElementById("btnAskClearMemories")?.addEventListener("click", () => {
+      const box = document.getElementById("agentMemoriesClearConfirm"); if (box) box.hidden = false;
+    });
+    document.getElementById("btnCancelClearMemories")?.addEventListener("click", () => {
+      const box = document.getElementById("agentMemoriesClearConfirm"); if (box) box.hidden = true;
+    });
+    document.getElementById("btnConfirmClearMemories")?.addEventListener("click", () => {
+      saveAgentMemories([]);
+      renderAgentMemoriesList();
+      const box = document.getElementById("agentMemoriesClearConfirm"); if (box) box.hidden = true;
+      showToast("All saved memories cleared.");
     });
 
 
