@@ -1,33 +1,34 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const DEFAULT_SUPABASE_URL = 'https://lqzdochhwqqghekobjdu.supabase.co';
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_iP83PhH0tl8yrs2W3GcEwQ_MSgALnXY';
-
 export function getSupabaseUrl(): string {
-  return (
-    String(import.meta.env.VITE_SUPABASE_URL || '').trim() ||
-    DEFAULT_SUPABASE_URL
-  );
+  return String(import.meta.env.VITE_SUPABASE_URL || '').trim();
 }
 
 export function getSupabaseKey(): string {
-  return (
-    String(
-      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-        import.meta.env.VITE_SUPABASE_ANON_KEY ||
-        ''
-    ).trim() || DEFAULT_SUPABASE_PUBLISHABLE_KEY
-  );
+  return String(
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      import.meta.env.VITE_SUPABASE_ANON_KEY ||
+      ''
+  ).trim();
 }
 
 export const SUPABASE_URL = getSupabaseUrl();
 export const SUPABASE_KEY = getSupabaseKey();
 
-export let supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false },
-  realtime: { params: { eventsPerSecond: 10 } },
-});
+// Initialize with a dummy client that will be replaced by ensureSupabaseReady
+// This avoids null checks throughout the codebase
+let _supabaseInstance: SupabaseClient = createClient(
+  SUPABASE_URL || 'https://placeholder.supabase.co',
+  SUPABASE_KEY || 'placeholder-key',
+  {
+    auth: { persistSession: false, autoRefreshToken: false },
+    realtime: { params: { eventsPerSecond: 10 } },
+  }
+);
+
+export function getSupabaseClient(): SupabaseClient {
+  return _supabaseInstance;
+}
 
 export let isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
@@ -47,8 +48,8 @@ export async function ensureSupabaseReady(): Promise<boolean> {
         };
         const remoteUrl = String(cfg?.url || '').trim();
         const remoteKey = String(cfg?.key || cfg?.anonKey || '').trim();
-        if (remoteUrl && remoteKey && (remoteUrl !== SUPABASE_URL || remoteKey !== SUPABASE_KEY)) {
-          supabase = createClient(remoteUrl, remoteKey, {
+        if (remoteUrl && remoteKey) {
+          _supabaseInstance = createClient(remoteUrl, remoteKey, {
             auth: { persistSession: false, autoRefreshToken: false },
             realtime: { params: { eventsPerSecond: 10 } },
           });
@@ -66,7 +67,7 @@ export async function ensureSupabaseReady(): Promise<boolean> {
 
 export async function initSupabaseClient(): Promise<SupabaseClient> {
   await ensureSupabaseReady();
-  return supabase;
+  return _supabaseInstance;
 }
 
-export default supabase;
+export default _supabaseInstance;

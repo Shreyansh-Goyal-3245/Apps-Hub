@@ -14,9 +14,9 @@
 - **SSH Key**: `~/.ssh/id_ed25519_adhirit` (using SSH host `github.com-adhirt`)
 
 ## Supabase Project Details
-- **Project URL**: `https://lqzdochhwqqghekobjdu.supabase.co`
-- **Project Ref**: `lqzdochhwqqghekobjdu`
-- **Admin & API Keys**: Stored locally in `.env` (service role key + access token).
+- **Project URL**: Configured via `VITE_SUPABASE_URL` environment variable / GitHub secret
+- **Project Ref**: Configured via environment variable
+- **Admin & API Keys**: Stored in `.env` (service role key + access token) and GitHub secrets.
 
 ## Automated GitHub Pages Deployment
 - Every `git push origin main` triggers the GitHub Actions workflow in `.github/workflows/deploy-pages.yml`.
@@ -27,7 +27,7 @@
 You are managing "AppsHub" (React 18, Vite, TypeScript, Tailwind CSS, Supabase).
 Repo: adhirit2929-svg/AppsHub | Local: C:\Users\maxer\.gemini\antigravity\scratch\AppsHub
 Live Site: https://adhirit2929-svg.github.io/AppsHub/
-Supabase: https://lqzdochhwqqghekobjdu.supabase.co (credentials in .env)
+Supabase: Configured via VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY (credentials in .env / GitHub secrets)
 Rules:
 - To push & update GitHub Pages: `git push origin main` (triggers automatic deployment).
 - To pull updates: `git pull origin main`.

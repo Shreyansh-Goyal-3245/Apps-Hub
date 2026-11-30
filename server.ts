@@ -212,14 +212,14 @@ async function startServer() {
     const url = String(
       process.env.VITE_SUPABASE_URL ||
         process.env.SUPABASE_URL ||
-        "https://lqzdochhwqqghekobjdu.supabase.co"
+        ""
     ).trim();
     const key = String(
       process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
         process.env.SUPABASE_PUBLISHABLE_KEY ||
         process.env.VITE_SUPABASE_ANON_KEY ||
         process.env.SUPABASE_ANON_KEY ||
-        "sb_publishable_iP83PhH0tl8yrs2W3GcEwQ_MSgALnXY"
+        ""
     ).trim();
     res.setHeader("Cache-Control", "no-store");
     res.json({ url, key, anonKey: key, configured: Boolean(url && key) });

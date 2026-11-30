@@ -1,5 +1,5 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { ensureSupabaseReady, supabase } from './supabaseClient';
+import { ensureSupabaseReady, getSupabaseClient } from './supabaseClient';
 
 export const VALID_BUCKETS = [
   'customApps',
@@ -18,7 +18,7 @@ export type BucketName = (typeof VALID_BUCKETS)[number];
 export type AccountModerationStatus = 'active' | 'suspended' | 'banned';
 export type OnlineAppStatus = 'pending' | 'approved' | 'rejected' | 'disabled';
 export type OnlineAppSourceMode = 'html' | 'bundle' | 'link';
-export type OnlineAppDataStorageMode = 'self' | 'hub_supabase';
+export type OnlineAppDataStorageMode = 'self' | 'hub_getSupabaseClient()';
 
 export interface CloudBucketPayload {
   items?: Record<string, unknown>[];
@@ -525,7 +525,7 @@ function cleanBucketsMap(
 
 export async function checkSupabaseTablesReady(): Promise<SupabaseSchemaStatus> {
   await ensureSupabaseReady();
-  const { error } = await supabase.from('hub_accounts').select('username_key').limit(1);
+  const { error } = await getSupabaseClient().from('hub_accounts').select('username_key').limit(1);
   if (error) {
     if (isMissingTableError(error)) {
       return { tablesReady: false };
@@ -542,7 +542,7 @@ export async function registerOnlineAccountInSupabase(
 ): Promise<{ ok: boolean; tablesReady: boolean; conflict?: boolean; error?: string }> {
   await ensureSupabaseReady();
   const clean = sanitizeAccountPayload(meta);
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key')
     .eq('username_key', clean.usernameKey)
@@ -563,7 +563,7 @@ export async function registerOnlineAccountInSupabase(
   }
 
   const passwordHash = await hashAccountPassword(clean.usernameKey, password);
-  const { error: insertErr } = await supabase.from('hub_accounts').insert({
+  const { error: insertErr } = await getSupabaseClient().from('hub_accounts').insert({
     username_key: clean.usernameKey,
     username: clean.username,
     display_name: clean.displayName,
@@ -598,7 +598,7 @@ export async function loginOnlineAccountFromSupabase(
 }> {
   await ensureSupabaseReady();
   const usernameKey = toSafeAccountKey(username);
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
     .select('*')
     .eq('username_key', usernameKey)
@@ -670,7 +670,7 @@ export async function fetchOnlineAccountFromSupabase(username: string): Promise<
   await ensureSupabaseReady();
   const usernameKey = toSafeAccountKey(username);
   if (!usernameKey) return { ok: false, tablesReady: true, notFound: true };
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
     .select('*')
     .eq('username_key', usernameKey)
@@ -708,7 +708,7 @@ export async function fetchOnlineAccountFromSupabase(username: string): Promise<
 
 export async function fetchAccountRoleFromSupabase(usernameKey: string): Promise<'user' | 'admin'> {
   if (!usernameKey) return 'user';
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
     .select('role')
     .eq('username_key', usernameKey)
@@ -727,7 +727,7 @@ export async function fetchAdminDirectoryFromSupabase(callerKey: string): Promis
   if (callerRole !== 'admin') {
     throw new Error('Admin access required.');
   }
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key, username, display_name, avatar, role, moderation_status, ban_message, suspended_until_ms')
     .order('created_at', { ascending: true })
@@ -769,7 +769,7 @@ export async function setAccountRoleInSupabase(
   if (cleanTarget.length < 2) {
     throw new Error('Enter a valid @username.');
   }
-  const { data: targetRow, error: readErr } = await supabase
+  const { data: targetRow, error: readErr } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key, username')
     .eq('username_key', targetKey)
@@ -778,7 +778,7 @@ export async function setAccountRoleInSupabase(
   if (!targetRow) {
     throw new Error(`No Online Account found for "@${cleanTarget}".`);
   }
-  const { error: updErr } = await supabase
+  const { error: updErr } = await getSupabaseClient()
     .from('hub_accounts')
     .update({ role, updated_at: new Date().toISOString() })
     .eq('username_key', targetKey);
@@ -818,7 +818,7 @@ export async function setAccountModerationStatusInSupabase(
       ? Math.max(0, Math.round(params.suspendedUntilMs))
       : 0;
 
-  const { error } = await supabase
+  const { error } = await getSupabaseClient()
     .from('hub_accounts')
     .update({
       moderation_status: params.moderationStatus,
@@ -830,7 +830,7 @@ export async function setAccountModerationStatusInSupabase(
 
   if (error) {
     if (isMissingColumnError(error)) {
-      throw new Error('Moderation columns not added yet. Run supabase_schema.sql in Supabase SQL Editor.');
+      throw new Error('Moderation columns not added yet. Run getSupabaseClient()_schema.sql in Supabase SQL Editor.');
     }
     throw new Error(error.message);
   }
@@ -852,7 +852,7 @@ export async function adminDeleteOnlineAccountInSupabase(
   if (safeKey === callerKey) {
     throw new Error('Cannot delete your own active admin account from directory.');
   }
-  const { error } = await supabase.from('hub_accounts').delete().eq('username_key', safeKey);
+  const { error } = await getSupabaseClient().from('hub_accounts').delete().eq('username_key', safeKey);
   if (error) throw new Error(error.message);
   const dir = await fetchAdminDirectoryFromSupabase(callerKey);
   return dir.accounts;
@@ -865,7 +865,7 @@ export async function syncOnlineAccountToSupabase(
 ): Promise<{ ok: boolean; tablesReady: boolean; role?: 'user' | 'admin'; error?: string }> {
   await ensureSupabaseReady();
   const clean = sanitizeAccountPayload(meta);
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key, password_hash, role, buckets')
     .eq('username_key', clean.usernameKey)
@@ -885,7 +885,7 @@ export async function syncOnlineAccountToSupabase(
     const passwordHash = password
       ? await hashAccountPassword(clean.usernameKey, password)
       : await hashAccountPassword(clean.usernameKey, 'sync_default');
-    const { error: insertErr } = await supabase.from('hub_accounts').insert({
+    const { error: insertErr } = await getSupabaseClient().from('hub_accounts').insert({
       username_key: clean.usernameKey,
       username: clean.username,
       display_name: clean.displayName,
@@ -915,7 +915,7 @@ export async function syncOnlineAccountToSupabase(
     updateData.password_hash = await hashAccountPassword(clean.usernameKey, password);
   }
 
-  const { error: updErr } = await supabase
+  const { error: updErr } = await getSupabaseClient()
     .from('hub_accounts')
     .update(updateData)
     .eq('username_key', clean.usernameKey);
@@ -994,7 +994,7 @@ export async function loadAgentDataFromSupabase(username: string): Promise<{
   await ensureSupabaseReady();
   const usernameKey = toSafeAccountKey(username);
   if (!usernameKey) return { ok: false, tablesReady: true, error: 'Invalid username' };
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
     .select('buckets')
     .eq('username_key', usernameKey)
@@ -1013,7 +1013,7 @@ export async function loadAgentDataFromSupabase(username: string): Promise<{
 
 export async function deleteOnlineAccountFromSupabase(username: string): Promise<void> {
   const key = toSafeAccountKey(username);
-  await supabase.from('hub_accounts').delete().eq('username_key', key);
+  await getSupabaseClient().from('hub_accounts').delete().eq('username_key', key);
 }
 
 /* ---------- Friends & Real-Time Messaging via Supabase ---------- */
@@ -1044,7 +1044,7 @@ async function fetchLiveMiniProfilesMap(
   const keys = Array.from(keySet);
   if (keys.length === 0) return result;
 
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key, username, display_name, avatar, role')
     .in('username_key', keys);
@@ -1090,7 +1090,7 @@ export async function fetchFriendshipsFromSupabase(myKey: string): Promise<{
   tablesReady: boolean;
   friendships: FriendshipDTO[];
 }> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_friendships')
     .select('*')
     .or(`user_a.eq.${myKey},user_b.eq.${myKey}`)
@@ -1120,7 +1120,7 @@ export async function fetchChatsFromSupabase(myKey: string): Promise<{
   tablesReady: boolean;
   chats: ChatThreadDTO[];
 }> {
-  const { data: fData, error: fErr } = await supabase
+  const { data: fData, error: fErr } = await getSupabaseClient()
     .from('hub_friendships')
     .select('*')
     .or(`user_a.eq.${myKey},user_b.eq.${myKey}`)
@@ -1131,7 +1131,7 @@ export async function fetchChatsFromSupabase(myKey: string): Promise<{
     throw new Error(fErr.message);
   }
 
-  const { data: mData, error: mErr } = await supabase
+  const { data: mData, error: mErr } = await getSupabaseClient()
     .from('hub_messages')
     .select('*')
     .or(`sender_key.eq.${myKey},recipient_key.eq.${myKey}`)
@@ -1194,7 +1194,7 @@ export async function addFriendByUsernameInSupabase(
     throw new Error('You cannot add your own username as a contact.');
   }
 
-  const { data: targetAcc, error: accErr } = await supabase
+  const { data: targetAcc, error: accErr } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key, username, display_name, avatar')
     .eq('username_key', targetKey)
@@ -1221,7 +1221,7 @@ export async function addFriendByUsernameInSupabase(
   };
 
   const { pairId, participants } = makeSortedPair(myKey, targetKey);
-  const { data: existing, error: fErr } = await supabase
+  const { data: existing, error: fErr } = await getSupabaseClient()
     .from('hub_friendships')
     .select('*')
     .eq('pair_id', pairId)
@@ -1234,7 +1234,7 @@ export async function addFriendByUsernameInSupabase(
       return { status: 'already_friends', friend: friendProfile };
     }
     if (existing.requester_key !== myKey) {
-      const { error: updErr } = await supabase
+      const { error: updErr } = await getSupabaseClient()
         .from('hub_friendships')
         .update({ status: 'accepted', updated_at: new Date().toISOString() })
         .eq('pair_id', pairId);
@@ -1247,7 +1247,7 @@ export async function addFriendByUsernameInSupabase(
   const myMini = buildMini(myMeta.username, myMeta.displayName || myMeta.username, myMeta.avatar || '');
   const friendMini = buildMini(friendProfile.username, friendProfile.displayName, friendProfile.avatar);
 
-  const { error: insErr } = await supabase.from('hub_friendships').insert({
+  const { error: insErr } = await getSupabaseClient().from('hub_friendships').insert({
     pair_id: pairId,
     user_a: participants[0],
     user_b: participants[1],
@@ -1264,7 +1264,7 @@ export async function addFriendByUsernameInSupabase(
 }
 
 export async function acceptFriendRequestInSupabase(pairId: string): Promise<void> {
-  const { error } = await supabase
+  const { error } = await getSupabaseClient()
     .from('hub_friendships')
     .update({ status: 'accepted', updated_at: new Date().toISOString() })
     .eq('pair_id', pairId);
@@ -1272,12 +1272,12 @@ export async function acceptFriendRequestInSupabase(pairId: string): Promise<voi
 }
 
 export async function removeFriendshipInSupabase(pairId: string): Promise<void> {
-  const { error } = await supabase.from('hub_friendships').delete().eq('pair_id', pairId);
+  const { error } = await getSupabaseClient().from('hub_friendships').delete().eq('pair_id', pairId);
   if (error) throw new Error(error.message);
 }
 
 export async function fetchChatMessagesFromSupabase(chatId: string): Promise<ChatMessageDTO[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_messages')
     .select('*')
     .eq('chat_id', chatId)
@@ -1309,7 +1309,7 @@ export async function sendMessageInSupabase(
   const { pairId: chatId } = makeSortedPair(myKey, friendKey);
   const messageId = `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
-  const { error } = await supabase.from('hub_messages').insert({
+  const { error } = await getSupabaseClient().from('hub_messages').insert({
     id: messageId,
     chat_id: chatId,
     sender_key: myKey,
@@ -1322,12 +1322,12 @@ export async function sendMessageInSupabase(
   if (error) throw new Error(error.message);
 }
 
-export function subscribeUserSocialRealtime(
+export async function subscribeUserSocialRealtime(
   myKey: string,
   onFriendshipsChange: () => void,
   onMessagesChange: () => void
-): () => void {
-  const channel: RealtimeChannel = supabase
+): Promise<() => void> {
+  const channel: RealtimeChannel = getSupabaseClient()
     .channel(`hub_social_${myKey}_${Date.now()}`)
     .on(
       'postgres_changes',
@@ -1352,7 +1352,8 @@ export function subscribeUserSocialRealtime(
     .subscribe();
 
   return () => {
-    void supabase.removeChannel(channel);
+    const c = getSupabaseClient();
+    c.removeChannel(channel);
   };
 }
 
@@ -1375,7 +1376,7 @@ export async function fetchAccountModerationStatus(usernameKey: string): Promise
   isBanned: boolean;
   role: 'user' | 'admin';
 }> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key, username, role, moderation_status, ban_message, suspended_until_ms')
     .eq('username_key', usernameKey)
@@ -1529,7 +1530,7 @@ function normalizeNormalizedAppPayload(input: SubmitOnlineAppInput): {
   const icon = String(input.icon || '🌐').trim().slice(0, 16) || '🌐';
 
   if (sourceMode === 'link') {
-    if (input.dataStorageMode === 'hub_supabase') {
+    if (input.dataStorageMode === 'hub_getSupabaseClient()') {
       throw new Error('Online Link apps must manage and store user data themselves.');
     }
     const appUrl = validateSafeHttpUrl(input.appUrl || '');
@@ -1549,7 +1550,7 @@ function normalizeNormalizedAppPayload(input: SubmitOnlineAppInput): {
   }
 
   const dataStorageMode: OnlineAppDataStorageMode =
-    input.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self';
+    input.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self';
 
   return {
     name,
@@ -1654,8 +1655,8 @@ function extractLiveMetaFromRow(row: HubOnlineAppRow): OnlineAppLiveMeta {
     about: typeof metaObj.about === 'string' ? metaObj.about : (typeof row.about === 'string' ? row.about : ''),
     appUrl: typeof metaObj.appUrl === 'string' ? metaObj.appUrl : (typeof row.app_url === 'string' ? row.app_url : ''),
     dataStorageMode:
-      metaObj.dataStorageMode === 'hub_supabase' || row.data_storage_mode === 'hub_supabase'
-        ? 'hub_supabase'
+      metaObj.dataStorageMode === 'hub_getSupabaseClient()' || row.data_storage_mode === 'hub_getSupabaseClient()'
+        ? 'hub_getSupabaseClient()'
         : 'self',
     sourceMode: normalizeSourceMode(metaObj.sourceMode || row.source_mode),
     reports: normalizeReportsList(metaObj.reports, row.app_id),
@@ -1691,7 +1692,7 @@ async function mapOnlineAppRowAsync(row: HubOnlineAppRow): Promise<OnlineAppDTO>
   const liveMeta = extractLiveMetaFromRow(row);
   const sourceMode = normalizeSourceMode(liveMeta.sourceMode || row.source_mode);
   const dataStorageMode: OnlineAppDataStorageMode =
-    sourceMode === 'link' ? 'self' : (liveMeta.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self');
+    sourceMode === 'link' ? 'self' : (liveMeta.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self');
 
   const [code, htmlCode, cssCode, jsCode, about] = await Promise.all([
     decompressTextGzip(row.code || ''),
@@ -1713,7 +1714,7 @@ async function mapOnlineAppRowAsync(row: HubOnlineAppRow): Promise<OnlineAppDTO>
     const pu = rawPending as Partial<OnlineAppPendingUpdateDTO>;
     const puSourceMode = normalizeSourceMode(pu.sourceMode);
     const puStorageMode: OnlineAppDataStorageMode =
-      puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self');
+      puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self');
     const [pCode, pHtml, pCss, pJs, pAbout] = await Promise.all([
       decompressTextGzip(pu.code || ''),
       decompressTextGzip(pu.htmlCode || ''),
@@ -1825,7 +1826,7 @@ async function liftExpiredAppSuspensionsInDb(rows: HubOnlineAppRow[]): Promise<v
         suspendedAtMs: 0,
         suspendedBy: '',
       };
-      await supabase
+      await getSupabaseClient()
         .from('hub_online_apps')
         .update({
           status: 'approved',
@@ -1843,7 +1844,7 @@ export async function fetchOnlineAppsFromSupabase(): Promise<{
   apps: OnlineAppDTO[];
 }> {
   await ensureSupabaseReady();
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .order('updated_at', { ascending: false })
@@ -1891,7 +1892,7 @@ export async function submitOnlineAppInSupabase(
   // while preserving exact 'link' / metadata in pending_update._liveMeta.
   const dbSourceMode: 'html' | 'bundle' = normalized.sourceMode === 'bundle' ? 'bundle' : 'html';
 
-  const { error } = await supabase.from('hub_online_apps').insert({
+  const { error } = await getSupabaseClient().from('hub_online_apps').insert({
     app_id: appId,
     name: normalized.name,
     description: normalized.description,
@@ -1915,7 +1916,7 @@ export async function submitOnlineAppInSupabase(
 
   if (error) {
     if (isMissingTableError(error)) {
-      throw new Error('Apps Store table is not set up yet. Run supabase_schema.sql in Supabase SQL Editor.');
+      throw new Error('Apps Store table is not set up yet. Run getSupabaseClient()_schema.sql in Supabase SQL Editor.');
     }
     throw new Error(error.message);
   }
@@ -1927,7 +1928,7 @@ export async function submitOnlineAppUpdateInSupabase(
   appId: string,
   input: SubmitOnlineAppInput
 ): Promise<{ staged: boolean }> {
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', appId)
@@ -2009,7 +2010,7 @@ export async function submitOnlineAppUpdateInSupabase(
     updateFields.pending_update = { _liveMeta: liveMeta };
   }
 
-  const { error: updErr } = await supabase.from('hub_online_apps').update(updateFields).eq('app_id', appId);
+  const { error: updErr } = await getSupabaseClient().from('hub_online_apps').update(updateFields).eq('app_id', appId);
   if (updErr) throw new Error(updErr.message);
   return { staged: existing.status === 'approved' };
 }
@@ -2023,7 +2024,7 @@ export async function reviewOnlineAppInSupabase(
   const role = await fetchAccountRoleFromSupabase(callerKey);
   if (role !== 'admin') throw new Error('Admin access required.');
 
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', appId)
@@ -2047,7 +2048,7 @@ export async function reviewOnlineAppInSupabase(
       const pu = rawPu as Partial<OnlineAppPendingUpdateDTO>;
       const puSourceMode = normalizeSourceMode(pu.sourceMode);
       const puStorageMode: OnlineAppDataStorageMode =
-        puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self');
+        puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self');
       patch.name = pu.name || existing.name;
       patch.description = pu.description ?? existing.description;
       patch.icon = pu.icon || existing.icon;
@@ -2165,7 +2166,7 @@ export async function reviewOnlineAppInSupabase(
     };
   }
 
-  const { error: updErr } = await supabase.from('hub_online_apps').update(patch).eq('app_id', appId);
+  const { error: updErr } = await getSupabaseClient().from('hub_online_apps').update(patch).eq('app_id', appId);
   if (updErr) throw new Error(updErr.message);
 }
 
@@ -2191,7 +2192,7 @@ export async function moderateOnlineAppInSupabase(
     return;
   }
 
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', input.appId)
@@ -2218,7 +2219,7 @@ export async function moderateOnlineAppInSupabase(
       warnedAtMs: nowMs,
       warnedBy: callerKey,
     };
-    const { error: updErr } = await supabase
+    const { error: updErr } = await getSupabaseClient()
       .from('hub_online_apps')
       .update({
         reviewed_by_uid: callerKey,
@@ -2259,7 +2260,7 @@ export async function moderateOnlineAppInSupabase(
       suspendedAtMs: nowMs,
       suspendedBy: callerKey,
     };
-    const { error: updErr } = await supabase
+    const { error: updErr } = await getSupabaseClient()
       .from('hub_online_apps')
       .update({
         status: 'disabled',
@@ -2283,7 +2284,7 @@ export async function reportOnlineAppInSupabase(
   const details = String(input.details || '').trim().slice(0, 500);
   if (!reason) throw new Error('Please choose a reason for reporting this app.');
 
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', input.appId)
@@ -2337,7 +2338,7 @@ export async function reportOnlineAppInSupabase(
     reports: nextReports,
   };
 
-  const { error: updErr } = await supabase
+  const { error: updErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .update({
       pending_update: rawPending,
@@ -2364,7 +2365,7 @@ export async function resolveOnlineAppReportInSupabase(
     return;
   }
 
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', input.appId)
@@ -2398,7 +2399,7 @@ export async function resolveOnlineAppReportInSupabase(
     reports: nextReports,
   };
 
-  const { error: updErr } = await supabase
+  const { error: updErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .update({
       pending_update: rawPending,
@@ -2429,7 +2430,7 @@ export async function ensureAdminAppealConvoInSupabase(
     throw new Error('Cannot start an appeal conversation with yourself.');
   }
 
-  const { data: targetAcc, error: accErr } = await supabase
+  const { data: targetAcc, error: accErr } = await getSupabaseClient()
     .from('hub_accounts')
     .select('username_key, username, display_name, avatar, role')
     .eq('username_key', targetKey)
@@ -2450,7 +2451,7 @@ export async function ensureAdminAppealConvoInSupabase(
   };
 
   const { pairId, participants } = makeSortedPair(adminKey, targetKey);
-  const { data: existing, error: fErr } = await supabase
+  const { data: existing, error: fErr } = await getSupabaseClient()
     .from('hub_friendships')
     .select('*')
     .eq('pair_id', pairId)
@@ -2460,7 +2461,7 @@ export async function ensureAdminAppealConvoInSupabase(
   if (!existing) {
     const adminMini = buildMini(adminMeta.username, adminMeta.displayName || adminMeta.username, adminMeta.avatar || '');
     const ownerMini = buildMini(friendProfile.username, friendProfile.displayName, friendProfile.avatar);
-    const { error: insErr } = await supabase.from('hub_friendships').insert({
+    const { error: insErr } = await getSupabaseClient().from('hub_friendships').insert({
       pair_id: pairId,
       user_a: participants[0],
       user_b: participants[1],
@@ -2473,7 +2474,7 @@ export async function ensureAdminAppealConvoInSupabase(
     });
     if (insErr) throw new Error(insErr.message);
   } else if (existing.status !== 'accepted') {
-    const { error: updErr } = await supabase
+    const { error: updErr } = await getSupabaseClient()
       .from('hub_friendships')
       .update({ status: 'accepted', updated_at: new Date().toISOString() })
       .eq('pair_id', pairId);
@@ -2497,7 +2498,7 @@ export async function submitOnlineAppAppealInSupabase(
     throw new Error('Please write a brief explanation for your appeal (at least 5 characters).');
   }
 
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', input.appId)
@@ -2563,7 +2564,7 @@ export async function submitOnlineAppAppealInSupabase(
     appeals: nextAppeals,
   };
 
-  const { error: updErr } = await supabase
+  const { error: updErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .update({
       pending_update: rawPending,
@@ -2580,7 +2581,7 @@ export async function resolveOnlineAppAppealInSupabase(
   const role = await fetchAccountRoleFromSupabase(callerKey);
   if (role !== 'admin') throw new Error('Admin access required.');
 
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', input.appId)
@@ -2684,7 +2685,7 @@ export async function resolveOnlineAppAppealInSupabase(
   rawPending._liveMeta = nextLiveMeta;
   patch.pending_update = rawPending;
 
-  const { error: updErr } = await supabase
+  const { error: updErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .update(patch)
     .eq('app_id', existing.app_id);
@@ -2694,7 +2695,7 @@ export async function resolveOnlineAppAppealInSupabase(
 }
 
 export async function deleteOnlineAppInSupabase(appId: string): Promise<void> {
-  const { error } = await supabase.from('hub_online_apps').delete().eq('app_id', appId);
+  const { error } = await getSupabaseClient().from('hub_online_apps').delete().eq('app_id', appId);
   if (error) throw new Error(error.message);
 }
 
@@ -2726,7 +2727,7 @@ export async function fetchOnlineApps(
 export async function fetchOnlineAppById(
   appId: string
 ): Promise<{ ok: boolean; app?: OnlineAppDTO; error?: string }> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('*')
     .eq('app_id', appId)
@@ -2879,7 +2880,7 @@ export async function deleteOnlineApp(
     typeof accountOrKey === 'string'
       ? toSafeAccountKey(accountOrKey)
       : toSafeAccountKey(accountOrKey.username);
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
     .select('app_id, author_username_key')
     .eq('app_id', appId)
@@ -2894,19 +2895,20 @@ export async function deleteOnlineApp(
   return { ok: true };
 }
 
-export function subscribeOnlineAppsRealtime(onChange: () => void): () => void {
-  const channel: RealtimeChannel = supabase
+export async function subscribeOnlineAppsRealtime(onChange: () => void): Promise<() => void> {
+  const channel: RealtimeChannel = getSupabaseClient()
     .channel(`hub_online_apps_${Date.now()}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_online_apps' }, () => {
       onChange();
     })
     .subscribe();
   return () => {
-    void supabase.removeChannel(channel);
+    const c = getSupabaseClient();
+    c.removeChannel(channel);
   };
 }
 
-export function subscribeOnlineApps(onUpdate: (apps: OnlineAppDTO[]) => void): () => void {
+export async function subscribeOnlineApps(onUpdate: (apps: OnlineAppDTO[]) => void): Promise<() => void> {
   return subscribeOnlineAppsRealtime(async () => {
     const res = await fetchOnlineApps();
     if (res.ok) onUpdate(res.apps);

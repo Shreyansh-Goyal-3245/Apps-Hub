@@ -99,7 +99,7 @@ export default function App() {
   const ensureOnlineAppsSubscribed = async () => {
     await refreshOnlineApps();
     if (!unsubOnlineAppsRef.current) {
-      unsubOnlineAppsRef.current = subscribeOnlineApps((apps) => {
+      unsubOnlineAppsRef.current = await subscribeOnlineApps((apps) => {
         postToHub({
           type: 'MYAPPS_FB_ONLINE_APPS',
           apps,
@@ -145,7 +145,7 @@ export default function App() {
     clearRealtime();
     activeKeyRef.current = myKey;
     await refreshSocialState(myKey);
-    unsubRealtimeRef.current = subscribeUserSocialRealtime(
+    unsubRealtimeRef.current = await subscribeUserSocialRealtime(
       myKey,
       () => {
         if (activeKeyRef.current) void refreshSocialState(activeKeyRef.current);
