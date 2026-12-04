@@ -1,14 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export function getSupabaseUrl(): string {
-  return String(import.meta.env.VITE_SUPABASE_URL || '').trim();
+  return String(import.meta.env.VITE_SUPABASE_URL || 'https://csgqsbzgdhlipftufyoi.supabase.co').trim();
 }
 
 export function getSupabaseKey(): string {
   return String(
     import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
       import.meta.env.VITE_SUPABASE_ANON_KEY ||
-      ''
+      'sb_publishable_Yj5FWpfG5m8BCi7-yJM2hQ_hdzlhiIM'
   ).trim();
 }
 
