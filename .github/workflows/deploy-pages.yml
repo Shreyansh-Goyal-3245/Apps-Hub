@@ -36,11 +36,9 @@ jobs:
       - name: Build
         env:
           GITHUB_PAGES: "true"
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          printf "VITE_SUPABASE_URL=%s\n" "$VITE_SUPABASE_URL" > .env.production
-          printf "VITE_SUPABASE_PUBLISHABLE_KEY=%s\n" "$VITE_SUPABASE_PUBLISHABLE_KEY" >> .env.production
+          printf "VITE_SUPABASE_URL=https://csgqsbzgdhlipftufyoi.supabase.co\n" > .env.production
+          printf "VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_Yj5FWpfG5m8BCi7-yJM2hQ_hdzlhiIM\n" >> .env.production
           cat .env.production
           npm run build
 
