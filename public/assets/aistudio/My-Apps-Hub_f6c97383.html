@@ -8413,6 +8413,12 @@
       }
 
       if (accType === "online" && typeof cloudRequest === "function") {
+        const users = getUsers();
+        const lowerUsername = username.toLowerCase();
+        if (users[lowerUsername] && users[lowerUsername].accountType === "local") {
+          signupMessage.textContent = "A Local Account with this username already exists on this device. Please choose another username or log in to that account.";
+          return;
+        }
         const res = await cloudRequest("MYAPPS_FB_SIGNUP_ONLINE", {
           account: {
             username,
@@ -8486,7 +8492,7 @@
       const users = getUsers();
       let existingUser = users[lower];
 
-      if (typeof cloudRequest === "function" && (!existingUser || existingUser.accountType === "online")) {
+      if (typeof cloudRequest === "function") {
         const alreadyOnDeviceOnline = Boolean(existingUser && existingUser.accountType === "online");
         if (!alreadyOnDeviceOnline && getDeviceOnlineCount() >= MAX_ONLINE_ACCOUNTS_PER_DEVICE) {
           authMessage.textContent = `This computer already has ${MAX_ONLINE_ACCOUNTS_PER_DEVICE} Online Accounts in the Switch list (maximum allowed). Remove one in Manage Account first.`;
@@ -8498,14 +8504,11 @@
           return;
         }
         if (res && res.notFound) {
-          authMessage.textContent = "Username not found. Please check spelling or sign up first.";
-          return;
-        }
-        if (res && res.wrongPassword) {
+          // Online account not found, continue to check local
+        } else if (res && res.wrongPassword) {
           authMessage.textContent = "Incorrect password. Please try again.";
           return;
-        }
-        if (res && res.ok && res.account) {
+        } else if (res && res.ok && res.account) {
           applyRestoredCloudAccounts([res.account], password);
           existingUser = getUsers()[res.account.username.toLowerCase()] || getUsers()[lower];
           if (typeof fbState !== "undefined") {
