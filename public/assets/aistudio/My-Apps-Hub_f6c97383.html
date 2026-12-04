@@ -8497,6 +8497,10 @@
           authMessage.textContent = res.error || "This account is currently restricted by an administrator.";
           return;
         }
+        if (res && res.notFound) {
+          authMessage.textContent = "Username not found. Please check spelling or sign up first.";
+          return;
+        }
         if (res && res.wrongPassword) {
           authMessage.textContent = "Incorrect password. Please try again.";
           return;
