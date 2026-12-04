@@ -38,7 +38,10 @@ jobs:
           GITHUB_PAGES: "true"
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-        run: npm run build
+        run: |
+          echo "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" > .env.production
+          echo "VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}" >> .env.production
+          npm run build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
