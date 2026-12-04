@@ -36,11 +36,7 @@ jobs:
       - name: Build
         env:
           GITHUB_PAGES: "true"
-        run: |
-          printf "VITE_SUPABASE_URL=https://csgqsbzgdhlipftufyoi.supabase.co\n" > .env.production
-          printf "VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_Yj5FWpfG5m8BCi7-yJM2hQ_hdzlhiIM\n" >> .env.production
-          cat .env.production
-          npm run build
+        run: npm run build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
