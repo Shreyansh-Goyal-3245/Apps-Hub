@@ -39,8 +39,9 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          echo "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" > .env.production
-          echo "VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}" >> .env.production
+          printf "VITE_SUPABASE_URL=%s\n" "$VITE_SUPABASE_URL" > .env.production
+          printf "VITE_SUPABASE_PUBLISHABLE_KEY=%s\n" "$VITE_SUPABASE_PUBLISHABLE_KEY" >> .env.production
+          cat .env.production
           npm run build
 
       - name: Upload artifact
