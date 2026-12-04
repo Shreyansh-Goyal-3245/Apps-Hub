@@ -5693,6 +5693,20 @@
         <form id="loginForm" method="post" action="javascript:void(0)">
           <h1>Welcome Back</h1>
           <p class="welcome">Log in using your registered account.</p>
+
+          <label>Account Type</label>
+          <div class="account-type-grid">
+            <button type="button" id="loginAccTypeLocal" class="acc-type-pill active">
+              <div class="acc-title"><span>💻</span> Local Account</div>
+              <div class="acc-desc">Fast & offline on this device.</div>
+            </button>
+            <button type="button" id="loginAccTypeOnline" class="acc-type-pill">
+              <div class="acc-title"><span>☁️</span> Online Account</div>
+              <div class="acc-desc">Cloud-synced profile & data.</div>
+            </button>
+          </div>
+          <input type="hidden" id="loginAccountType" value="local">
+
           <label for="loginUsername">Username</label>
           <input id="loginUsername" name="username" required autocomplete="username" placeholder="Enter username">
           <label for="loginPassword">Password</label>
@@ -8274,6 +8288,9 @@
     const accTypeLocal = document.getElementById("accTypeLocal");
     const accTypeOnline = document.getElementById("accTypeOnline");
     const signupAccountType = document.getElementById("signupAccountType");
+    const loginAccTypeLocal = document.getElementById("loginAccTypeLocal");
+    const loginAccTypeOnline = document.getElementById("loginAccTypeOnline");
+    const loginAccountType = document.getElementById("loginAccountType");
     const passwordRuleHint = document.getElementById("passwordRuleHint");
     const signupPasswordInput = document.getElementById("signupPassword");
     const signupConfirmPasswordInput = document.getElementById("signupConfirmPassword");
@@ -8306,6 +8323,20 @@
         signupPasswordInput.placeholder = "At least 8 chars (letter + number)";
         signupPasswordInput.setAttribute("minlength", "8");
         signupConfirmPasswordInput.setAttribute("minlength", "8");
+      });
+    }
+
+    if (loginAccTypeLocal && loginAccTypeOnline) {
+      loginAccTypeLocal.addEventListener("click", () => {
+        loginAccountType.value = "local";
+        loginAccTypeLocal.classList.add("active");
+        loginAccTypeOnline.classList.remove("active");
+      });
+
+      loginAccTypeOnline.addEventListener("click", () => {
+        loginAccountType.value = "online";
+        loginAccTypeOnline.classList.add("active");
+        loginAccTypeLocal.classList.remove("active");
       });
     }
 
@@ -8478,6 +8509,7 @@
       event.preventDefault();
       const username = document.getElementById("loginUsername").value.trim();
       const password = document.getElementById("loginPassword").value;
+      const loginType = document.getElementById("loginAccountType")?.value || "local";
       authMessage.textContent = "";
 
       const lower = username.toLowerCase();
@@ -8489,59 +8521,77 @@
         authMessage.textContent = "This account is already logged in. Use 🔄 Switch Account to pick a different account.";
         return;
       }
-      const users = getUsers();
-      let existingUser = users[lower];
 
-      if (typeof cloudRequest === "function") {
-        const alreadyOnDeviceOnline = Boolean(existingUser && existingUser.accountType === "online");
-        if (!alreadyOnDeviceOnline && getDeviceOnlineCount() >= MAX_ONLINE_ACCOUNTS_PER_DEVICE) {
-          authMessage.textContent = `This computer already has ${MAX_ONLINE_ACCOUNTS_PER_DEVICE} Online Accounts in the Switch list (maximum allowed). Remove one in Manage Account first.`;
+      if (loginType === "online") {
+        // Online login - only check Supabase
+        if (typeof cloudRequest === "function") {
+          const res = await cloudRequest("MYAPPS_FB_LOGIN_ONLINE", { username, password });
+          if (res && res.blocked) {
+            authMessage.textContent = res.error || "This account is currently restricted by an administrator.";
+            return;
+          }
+          if (res && res.notFound) {
+            authMessage.textContent = "Username not found. Please check spelling or sign up first.";
+            return;
+          }
+          if (res && res.wrongPassword) {
+            authMessage.textContent = "Incorrect password. Please try again.";
+            return;
+          }
+          if (res && res.ok && res.account) {
+            applyRestoredCloudAccounts([res.account], password);
+            const existingUser = getUsers()[res.account.username.toLowerCase()] || getUsers()[lower];
+            if (typeof fbState !== "undefined") {
+              fbState.isAdmin = Boolean(fbState.serverIsAdmin || fbState.serverIsBootstrappedAdmin || res.account.role === "admin");
+            }
+            currentUser = res.account.username;
+            currentUserPassword = password;
+            localStorage.setItem(CURRENT_USER_KEY, currentUser);
+            loginForm.reset();
+            showToast(`Welcome back, ${res.account.displayName || res.account.username}!`);
+            onUserLoggedIn();
+            return;
+          }
+        } else {
+          authMessage.textContent = "Online login unavailable (cloud sync not configured).";
           return;
         }
-        const res = await cloudRequest("MYAPPS_FB_LOGIN_ONLINE", { username, password });
-        if (res && res.blocked) {
-          authMessage.textContent = res.error || "This account is currently restricted by an administrator.";
+      } else {
+        // Local login - only check localStorage
+        const users = getUsers();
+        const existingUser = users[lower];
+
+        if (!existingUser) {
+          authMessage.textContent = "Username not found. Please sign up first.";
           return;
         }
-        if (res && res.notFound) {
-          // Online account not found, continue to check local
-        } else if (res && res.wrongPassword) {
+        if (existingUser.accountType === "online") {
+          authMessage.textContent = "This is an Online Account. Please select 'Online Account' to log in.";
+          return;
+        }
+        if (existingUser.password && existingUser.password !== password) {
           authMessage.textContent = "Incorrect password. Please try again.";
           return;
-        } else if (res && res.ok && res.account) {
-          applyRestoredCloudAccounts([res.account], password);
-          existingUser = getUsers()[res.account.username.toLowerCase()] || getUsers()[lower];
-          if (typeof fbState !== "undefined") {
-            fbState.isAdmin = Boolean(fbState.serverIsAdmin || fbState.serverIsBootstrappedAdmin || res.account.role === "admin");
-          }
         }
-      }
 
-      if (!existingUser) {
-        authMessage.textContent = "Username not found. Please sign up first.";
-        return;
-      }
-      if (existingUser.password && existingUser.password !== password) {
-        authMessage.textContent = "Incorrect password. Please try again.";
-        return;
-      }
+        if (existingUser.moderationStatus === "banned") {
+          authMessage.textContent = existingUser.banMessage || "This account has been banned by an administrator.";
+          return;
+        }
+        if (existingUser.moderationStatus === "suspended" && Number(existingUser.suspendedUntilMs || 0) > Date.now()) {
+          const untilStr = new Date(existingUser.suspendedUntilMs).toLocaleString();
+          authMessage.textContent = `${existingUser.banMessage || "This account is temporarily suspended."} (Until ${untilStr})`;
+          return;
+        }
 
-      if (existingUser.moderationStatus === "banned") {
-        authMessage.textContent = existingUser.banMessage || "This account has been banned by an administrator.";
+        currentUser = existingUser.username;
+        currentUserPassword = password || existingUser.password || "";
+        localStorage.setItem(CURRENT_USER_KEY, currentUser);
+        loginForm.reset();
+        showToast(`Welcome back, ${existingUser.displayName || existingUser.username}!`);
+        onUserLoggedIn();
         return;
       }
-      if (existingUser.moderationStatus === "suspended" && Number(existingUser.suspendedUntilMs || 0) > Date.now()) {
-        const untilStr = new Date(existingUser.suspendedUntilMs).toLocaleString();
-        authMessage.textContent = `${existingUser.banMessage || "This account is temporarily suspended."} (Until ${untilStr})`;
-        return;
-      }
-
-      currentUser = existingUser.username;
-      currentUserPassword = password || existingUser.password || "";
-      localStorage.setItem(CURRENT_USER_KEY, currentUser);
-      loginForm.reset();
-      showToast(`Welcome back, ${existingUser.displayName || existingUser.username}!`);
-      onUserLoggedIn();
     });
 
     function ensureShreyanshAccountOnFirebase() {
