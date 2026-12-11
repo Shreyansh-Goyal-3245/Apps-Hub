@@ -135,3 +135,44 @@ begin
     alter publication supabase_realtime add table public.hub_online_apps;
   end if;
 exception when others then null; end $$;
+
+create table if not exists public.hub_feedback (
+  feedback_id text primary key,
+  type text not null default 'feedback' check (type in ('feedback', 'complaint')),
+  subject text not null default '',
+  message text not null,
+  sender_key text not null,
+  sender_username text not null,
+  sender_display_name text not null default '',
+  sender_avatar text not null default '',
+  status text not null default 'open' check (status in ('open', 'in_convo', 'resolved')),
+  admin_response text not null default '',
+  responded_by text not null default '',
+  responded_by_display_name text not null default '',
+  responded_at_ms bigint not null default 0,
+  convo_pair_id text not null default '',
+  resolved_by text not null default '',
+  resolved_at_ms bigint not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_hub_feedback_sender on public.hub_feedback (sender_key, created_at desc);
+create index if not exists idx_hub_feedback_status on public.hub_feedback (status, created_at desc);
+
+alter table public.hub_feedback enable row level security;
+
+drop policy if exists "hub_feedback_open" on public.hub_feedback;
+create policy "hub_feedback_open" on public.hub_feedback
+  for all to anon, authenticated using (true) with check (true);
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'hub_feedback'
+  ) then
+    alter publication supabase_realtime add table public.hub_feedback;
+  end if;
+exception when others then null; end $$;
+

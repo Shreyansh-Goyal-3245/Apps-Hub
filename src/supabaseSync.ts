@@ -12,7 +12,22 @@ export const VALID_BUCKETS = [
   'nutritrack',
   'storeAppData',
   'agent',
+  'monthlyChallenges',
+  'giftedAdminFeatures',
+  'accountSettings',
 ] as const;
+
+export const ALLOWED_GIFTED_WIDGETS = [
+  'testFeatures',
+  'monthlyChallenges',
+  'gamepadNav',
+  'onlineAppsModeration',
+  'accountsDirectory',
+  'adminOverview',
+  'manageAdminAccess',
+] as const;
+
+export type GiftedAdminWidgetId = (typeof ALLOWED_GIFTED_WIDGETS)[number];
 
 export type BucketName = (typeof VALID_BUCKETS)[number];
 export type AccountModerationStatus = 'active' | 'suspended' | 'banned';
@@ -84,6 +99,7 @@ export interface LoadedCloudAccount {
   moderationStatus: AccountModerationStatus;
   banMessage: string;
   suspendedUntilMs: number;
+  giftedWidgets?: string[];
   buckets: Partial<Record<BucketName, CloudBucketPayload>>;
 }
 
@@ -97,6 +113,7 @@ export interface AdminDirectoryAccountDTO {
   moderationStatus: AccountModerationStatus;
   banMessage: string;
   suspendedUntilMs: number;
+  giftedWidgets?: string[];
 }
 
 export type OnlineAppReportStatus = 'open' | 'dismissed' | 'removed';
@@ -267,6 +284,51 @@ export interface UpdateOnlineAppInput {
   cssCode?: string;
   jsCode?: string;
 }
+
+export type HubFeedbackType = 'feedback' | 'complaint';
+export type HubFeedbackStatus = 'open' | 'in_convo' | 'resolved';
+
+export interface HubFeedbackDTO {
+  feedbackId: string;
+  type: HubFeedbackType;
+  subject: string;
+  message: string;
+  senderKey: string;
+  senderUsername: string;
+  senderDisplayName: string;
+  senderAvatar: string;
+  status: HubFeedbackStatus;
+  createdAtMs: number;
+  updatedAtMs: number;
+  adminResponse: string;
+  respondedBy: string;
+  respondedByDisplayName: string;
+  respondedAtMs: number;
+  convoPairId: string;
+  resolvedBy: string;
+  resolvedAtMs: number;
+}
+
+export interface SubmitHubFeedbackInput {
+  type?: HubFeedbackType;
+  subject?: string;
+  message: string;
+}
+
+export interface RespondHubFeedbackInput {
+  feedbackId: string;
+  responseText?: string;
+  startConvo?: boolean;
+  adminAccount?: HubAccountMeta;
+}
+
+export interface ResolveHubFeedbackInput {
+  feedbackId: string;
+  status: 'resolved' | 'open';
+  resolutionNote?: string;
+}
+
+export const SYSTEM_FEEDBACK_ROW_ID = '__hub_system_feedback__';
 
 export function toSafeAccountKey(username: string): string {
   const cleaned = String(username || '')
@@ -466,13 +528,13 @@ function sanitizeAccountPayload(meta: HubAccountMeta) {
 }
 
 function stripOversizedDataUrls(value: unknown, depth = 0): unknown {
-  if (depth > 6) return value;
+  if (depth > 8) return value;
   if (typeof value === 'string') {
     if (value.startsWith('data:image/') && value.length > 8192) return '';
-    return value.length > 60000 ? value.slice(0, 60000) : value;
+    return value.length > 250000 ? value.slice(0, 250000) : value;
   }
   if (Array.isArray(value)) {
-    return value.slice(0, 200).map((item) => stripOversizedDataUrls(item, depth + 1));
+    return value.slice(0, 400).map((item) => stripOversizedDataUrls(item, depth + 1));
   }
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
@@ -499,6 +561,28 @@ function compactCustomAppItems(items: Record<string, unknown>[]): Record<string,
   });
 }
 
+function sanitizeGiftedWidgetsList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const allowed = new Set<string>(ALLOWED_GIFTED_WIDGETS);
+  const out: string[] = [];
+  for (const item of raw) {
+    const id = String(item || '').trim();
+    if (id && allowed.has(id) && !out.includes(id)) {
+      out.push(id);
+    }
+  }
+  return out;
+}
+
+function extractGiftedWidgetsFromBuckets(buckets: unknown): string[] {
+  if (!buckets || typeof buckets !== 'object') return [];
+  const b = (buckets as Record<string, unknown>).giftedAdminFeatures;
+  if (!b || typeof b !== 'object') return [];
+  const settings = (b as Record<string, unknown>).settings;
+  if (!settings || typeof settings !== 'object') return [];
+  return sanitizeGiftedWidgetsList((settings as Record<string, unknown>).widgets);
+}
+
 function cleanBucketsMap(
   buckets?: Partial<Record<BucketName, CloudBucketPayload>>
 ): Partial<Record<BucketName, CloudBucketPayload>> {
@@ -510,7 +594,7 @@ function cleanBucketsMap(
       const cleanedItems = Array.isArray(b.items)
         ? name === 'customApps'
           ? compactCustomAppItems(b.items)
-          : (stripOversizedDataUrls(b.items.slice(0, 200)) as Record<string, unknown>[])
+          : (stripOversizedDataUrls(b.items.slice(0, 400)) as Record<string, unknown>[])
         : undefined;
       clean[name] = {
         ...(cleanedItems ? { items: cleanedItems } : {}),
@@ -655,6 +739,7 @@ export async function loginOnlineAccountFromSupabase(
       moderationStatus: mod.moderationStatus,
       banMessage: mod.banMessage,
       suspendedUntilMs: mod.suspendedUntilMs,
+      giftedWidgets: extractGiftedWidgetsFromBuckets(data.buckets),
       buckets: data.buckets || {},
     },
   };
@@ -701,9 +786,21 @@ export async function fetchOnlineAccountFromSupabase(username: string): Promise<
       moderationStatus: mod.moderationStatus,
       banMessage: mod.banMessage,
       suspendedUntilMs: mod.suspendedUntilMs,
+      giftedWidgets: extractGiftedWidgetsFromBuckets(data.buckets),
       buckets: data.buckets || {},
     },
   };
+}
+
+export async function fetchGiftedWidgetsFromSupabase(usernameKey: string): Promise<string[]> {
+  if (!usernameKey) return [];
+  const { data, error } = await getSupabaseClient()
+    .from('hub_accounts')
+    .select('buckets')
+    .eq('username_key', usernameKey)
+    .maybeSingle<Pick<HubAccountRow, 'buckets'>>();
+  if (error || !data) return [];
+  return extractGiftedWidgetsFromBuckets(data.buckets);
 }
 
 export async function fetchAccountRoleFromSupabase(usernameKey: string): Promise<'user' | 'admin'> {
@@ -725,11 +822,17 @@ export async function fetchAdminDirectoryFromSupabase(callerKey: string): Promis
 }> {
   const callerRole = await fetchAccountRoleFromSupabase(callerKey);
   if (callerRole !== 'admin') {
-    throw new Error('Admin access required.');
+    const callerGifted = await fetchGiftedWidgetsFromSupabase(callerKey);
+    const hasDirectoryGift = callerGifted.some((w) =>
+      w === 'adminOverview' || w === 'accountsDirectory' || w === 'manageAdminAccess'
+    );
+    if (!hasDirectoryGift) {
+      throw new Error('Admin access required.');
+    }
   }
   const { data, error } = await getSupabaseClient()
     .from('hub_accounts')
-    .select('username_key, username, display_name, avatar, role, moderation_status, ban_message, suspended_until_ms')
+    .select('username_key, username, display_name, avatar, role, moderation_status, ban_message, suspended_until_ms, buckets')
     .order('created_at', { ascending: true })
     .limit(250);
   if (error) throw new Error(error.message);
@@ -746,9 +849,10 @@ export async function fetchAdminDirectoryFromSupabase(callerKey: string): Promis
       moderationStatus: mod.moderationStatus,
       banMessage: mod.banMessage,
       suspendedUntilMs: mod.suspendedUntilMs,
+      giftedWidgets: extractGiftedWidgetsFromBuckets(row.buckets),
     };
   });
-  return { isAdmin: true, isBootstrapped: false, accounts, onlineProfiles: accounts };
+  return { isAdmin: callerRole === 'admin', isBootstrapped: false, accounts, onlineProfiles: accounts };
 }
 
 export async function setAccountRoleInSupabase(
@@ -756,13 +860,17 @@ export async function setAccountRoleInSupabase(
   targetUsernameRaw: string,
   role: 'user' | 'admin'
 ): Promise<{
+  callerIsAdmin: boolean;
   targetUsername: string;
   role: 'user' | 'admin';
   accounts: AdminDirectoryAccountDTO[];
 }> {
   const callerRole = await fetchAccountRoleFromSupabase(callerKey);
   if (callerRole !== 'admin') {
-    throw new Error('Admin access required.');
+    const callerGifted = await fetchGiftedWidgetsFromSupabase(callerKey);
+    if (!callerGifted.includes('manageAdminAccess')) {
+      throw new Error('Admin access required.');
+    }
   }
   const cleanTarget = String(targetUsernameRaw || '').trim().replace(/^@/, '');
   const targetKey = toSafeAccountKey(cleanTarget);
@@ -785,7 +893,65 @@ export async function setAccountRoleInSupabase(
   if (updErr) throw new Error(updErr.message);
 
   const dir = await fetchAdminDirectoryFromSupabase(callerKey);
-  return { targetUsername: targetRow.username, role, accounts: dir.accounts };
+  return {
+    callerIsAdmin: callerRole === 'admin',
+    targetUsername: targetRow.username,
+    role,
+    accounts: dir.accounts,
+  };
+}
+
+export async function setAccountGiftedWidgetsInSupabase(
+  callerKey: string,
+  targetUsernameRaw: string,
+  widgets: unknown
+): Promise<{
+  targetUsername: string;
+  usernameKey: string;
+  giftedWidgets: string[];
+  accounts: AdminDirectoryAccountDTO[];
+}> {
+  const callerRole = await fetchAccountRoleFromSupabase(callerKey);
+  if (callerRole !== 'admin') {
+    throw new Error('Admin access required.');
+  }
+  const cleanTarget = String(targetUsernameRaw || '').trim().replace(/^@/, '');
+  const targetKey = toSafeAccountKey(cleanTarget);
+  if (cleanTarget.length < 2 || !targetKey) {
+    throw new Error('Enter a valid Online @username.');
+  }
+  const { data: targetRow, error: readErr } = await getSupabaseClient()
+    .from('hub_accounts')
+    .select('username_key, username, buckets')
+    .eq('username_key', targetKey)
+    .maybeSingle<Pick<HubAccountRow, 'username_key' | 'username' | 'buckets'>>();
+  if (readErr) throw new Error(readErr.message);
+  if (!targetRow) {
+    throw new Error(`No Online Account found for "@${cleanTarget}".`);
+  }
+  const cleanWidgets = sanitizeGiftedWidgetsList(widgets);
+  const nextBuckets = {
+    ...(targetRow.buckets || {}),
+    giftedAdminFeatures: {
+      settings: {
+        widgets: cleanWidgets,
+        updatedAt: Date.now(),
+      },
+    },
+  };
+  const { error: updErr } = await getSupabaseClient()
+    .from('hub_accounts')
+    .update({ buckets: nextBuckets, updated_at: new Date().toISOString() })
+    .eq('username_key', targetKey);
+  if (updErr) throw new Error(updErr.message);
+
+  const dir = await fetchAdminDirectoryFromSupabase(callerKey);
+  return {
+    targetUsername: targetRow.username,
+    usernameKey: targetKey,
+    giftedWidgets: cleanWidgets,
+    accounts: dir.accounts,
+  };
 }
 
 export async function setAccountModerationStatusInSupabase(
@@ -876,9 +1042,14 @@ export async function syncOnlineAccountToSupabase(
     return { ok: false, tablesReady: true, error: readErr.message };
   }
 
+  const cleanedIncoming = cleanBucketsMap(buckets);
+  delete cleanedIncoming.giftedAdminFeatures;
   const mergedBuckets = {
     ...(existing?.buckets || {}),
-    ...cleanBucketsMap(buckets),
+    ...cleanedIncoming,
+    ...(existing?.buckets?.giftedAdminFeatures
+      ? { giftedAdminFeatures: existing.buckets.giftedAdminFeatures }
+      : {}),
   };
 
   if (!existing) {
@@ -1325,7 +1496,8 @@ export async function sendMessageInSupabase(
 export async function subscribeUserSocialRealtime(
   myKey: string,
   onFriendshipsChange: () => void,
-  onMessagesChange: () => void
+  onMessagesChange: () => void,
+  onAccountUpdate?: () => void
 ): Promise<() => void> {
   const channel: RealtimeChannel = getSupabaseClient()
     .channel(`hub_social_${myKey}_${Date.now()}`)
@@ -1346,6 +1518,16 @@ export async function subscribeUserSocialRealtime(
         const rec = (payload.new || {}) as Partial<HubMessageRow>;
         if (rec.sender_key === myKey || rec.recipient_key === myKey) {
           onMessagesChange();
+        }
+      }
+    )
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'hub_accounts' },
+      (payload) => {
+        const rec = (payload.new || {}) as Partial<HubAccountRow>;
+        if (rec.username_key === myKey && typeof onAccountUpdate === 'function') {
+          onAccountUpdate();
         }
       }
     )
@@ -1855,7 +2037,9 @@ export async function fetchOnlineAppsFromSupabase(): Promise<{
     throw new Error(error.message);
   }
 
-  const rows = (data as HubOnlineAppRow[] | null) || [];
+  const rows = (((data as HubOnlineAppRow[] | null) || [])).filter(
+    (r) => r.app_id !== SYSTEM_FEEDBACK_ROW_ID
+  );
   void liftExpiredAppSuspensionsInDb(rows).catch(() => {});
   const apps = await Promise.all(rows.map(mapOnlineAppRowAsync));
   return {
@@ -2015,14 +2199,21 @@ export async function submitOnlineAppUpdateInSupabase(
   return { staged: existing.status === 'approved' };
 }
 
+async function assertOnlineAppsModerationAccess(callerKey: string): Promise<void> {
+  const role = await fetchAccountRoleFromSupabase(callerKey);
+  if (role === 'admin') return;
+  const gifted = await fetchGiftedWidgetsFromSupabase(callerKey);
+  if (gifted.includes('onlineAppsModeration')) return;
+  throw new Error('Admin access required.');
+}
+
 export async function reviewOnlineAppInSupabase(
   callerKey: string,
   appId: string,
   action: 'approve' | 'reject' | 'disable' | 'enable' | 'remove',
   adminNote = ''
 ): Promise<void> {
-  const role = await fetchAccountRoleFromSupabase(callerKey);
-  if (role !== 'admin') throw new Error('Admin access required.');
+  await assertOnlineAppsModerationAccess(callerKey);
 
   const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
@@ -2174,8 +2365,7 @@ export async function moderateOnlineAppInSupabase(
   callerKey: string,
   input: ModerateOnlineAppInput
 ): Promise<void> {
-  const role = await fetchAccountRoleFromSupabase(callerKey);
-  if (role !== 'admin') throw new Error('Admin access required.');
+  await assertOnlineAppsModerationAccess(callerKey);
 
   if (input.action === 'ban') {
     await reviewOnlineAppInSupabase(
@@ -2352,8 +2542,7 @@ export async function resolveOnlineAppReportInSupabase(
   callerKey: string,
   input: ResolveOnlineAppReportInput
 ): Promise<void> {
-  const role = await fetchAccountRoleFromSupabase(callerKey);
-  if (role !== 'admin') throw new Error('Admin access required.');
+  await assertOnlineAppsModerationAccess(callerKey);
 
   if (input.decision === 'remove_app') {
     await reviewOnlineAppInSupabase(
@@ -2578,8 +2767,7 @@ export async function resolveOnlineAppAppealInSupabase(
   callerKey: string,
   input: ResolveOnlineAppAppealInput
 ): Promise<{ pairId?: string; friend?: { ownerId: string; usernameKey: string; username: string; displayName: string; avatar: string; role: 'user' | 'admin' } }> {
-  const role = await fetchAccountRoleFromSupabase(callerKey);
-  if (role !== 'admin') throw new Error('Admin access required.');
+  await assertOnlineAppsModerationAccess(callerKey);
 
   const { data: existing, error: readErr } = await getSupabaseClient()
     .from('hub_online_apps')
@@ -2898,7 +3086,9 @@ export async function deleteOnlineApp(
 export async function subscribeOnlineAppsRealtime(onChange: () => void): Promise<() => void> {
   const channel: RealtimeChannel = getSupabaseClient()
     .channel(`hub_online_apps_${Date.now()}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_online_apps' }, () => {
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_online_apps' }, (payload) => {
+      const rec = (payload.new || payload.old || {}) as Partial<HubOnlineAppRow>;
+      if (rec.app_id === SYSTEM_FEEDBACK_ROW_ID) return;
       onChange();
     })
     .subscribe();
@@ -2914,3 +3104,529 @@ export async function subscribeOnlineApps(onUpdate: (apps: OnlineAppDTO[]) => vo
     if (res.ok) onUpdate(res.apps);
   });
 }
+
+/* ---------- Messaging Complaints & Feedback System ---------- */
+
+interface HubFeedbackRow {
+  feedback_id: string;
+  type: HubFeedbackType;
+  subject: string;
+  message: string;
+  sender_key: string;
+  sender_username: string;
+  sender_display_name: string;
+  sender_avatar: string;
+  status: HubFeedbackStatus;
+  admin_response: string;
+  responded_by: string;
+  responded_by_display_name: string;
+  responded_at_ms: number | string | null;
+  convo_pair_id: string;
+  resolved_by: string;
+  resolved_at_ms: number | string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+type FeedbackStorageBackend = 'table' | 'apps_row' | 'friendships_row';
+let detectedFeedbackBackend: FeedbackStorageBackend | null = null;
+
+function normalizeHubFeedbackItem(raw: unknown): HubFeedbackDTO | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<HubFeedbackDTO>;
+  const feedbackId = String(r.feedbackId || '').trim().slice(0, 64);
+  const message = String(r.message || '').trim().slice(0, 1000);
+  if (!feedbackId || !message) return null;
+  const senderKey = toSafeAccountKey(String(r.senderKey || r.senderUsername || 'user'));
+  const senderUsername = String(r.senderUsername || senderKey).slice(0, 40);
+  const rawAvatar = String(r.senderAvatar || '');
+  const senderAvatar = rawAvatar.startsWith('data:image/')
+    ? (rawAvatar.length <= 2048 ? rawAvatar : '')
+    : rawAvatar.slice(0, 32);
+  const status: HubFeedbackStatus =
+    r.status === 'resolved' ? 'resolved' : r.status === 'in_convo' ? 'in_convo' : 'open';
+  const type: HubFeedbackType = r.type === 'complaint' ? 'complaint' : 'feedback';
+  return {
+    feedbackId,
+    type,
+    subject: String(r.subject || '').slice(0, 100),
+    message,
+    senderKey,
+    senderUsername,
+    senderDisplayName: String(r.senderDisplayName || senderUsername).slice(0, 60),
+    senderAvatar,
+    status,
+    createdAtMs: Number(r.createdAtMs) || 0,
+    updatedAtMs: Number(r.updatedAtMs) || Number(r.createdAtMs) || 0,
+    adminResponse: String(r.adminResponse || '').slice(0, 500),
+    respondedBy: String(r.respondedBy || '').slice(0, 40),
+    respondedByDisplayName: String(r.respondedByDisplayName || r.respondedBy || '').slice(0, 60),
+    respondedAtMs: Number(r.respondedAtMs) || 0,
+    convoPairId: String(r.convoPairId || '').slice(0, 90),
+    resolvedBy: String(r.resolvedBy || '').slice(0, 40),
+    resolvedAtMs: Number(r.resolvedAtMs) || 0,
+  };
+}
+
+function mapFeedbackRow(row: HubFeedbackRow): HubFeedbackDTO {
+  return {
+    feedbackId: row.feedback_id,
+    type: row.type === 'complaint' ? 'complaint' : 'feedback',
+    subject: String(row.subject || '').slice(0, 100),
+    message: String(row.message || '').slice(0, 1000),
+    senderKey: toSafeAccountKey(row.sender_key || row.sender_username),
+    senderUsername: String(row.sender_username || row.sender_key).slice(0, 40),
+    senderDisplayName: String(row.sender_display_name || row.sender_username).slice(0, 60),
+    senderAvatar: String(row.sender_avatar || ''),
+    status: row.status === 'resolved' ? 'resolved' : row.status === 'in_convo' ? 'in_convo' : 'open',
+    createdAtMs: toMs(row.created_at),
+    updatedAtMs: toMs(row.updated_at) || toMs(row.created_at),
+    adminResponse: String(row.admin_response || '').slice(0, 500),
+    respondedBy: String(row.responded_by || '').slice(0, 40),
+    respondedByDisplayName: String(row.responded_by_display_name || row.responded_by || '').slice(0, 60),
+    respondedAtMs: Number(row.responded_at_ms) || 0,
+    convoPairId: String(row.convo_pair_id || '').slice(0, 90),
+    resolvedBy: String(row.resolved_by || '').slice(0, 40),
+    resolvedAtMs: Number(row.resolved_at_ms) || 0,
+  };
+}
+
+async function resolveFeedbackBackend(): Promise<FeedbackStorageBackend> {
+  if (detectedFeedbackBackend) return detectedFeedbackBackend;
+  await ensureSupabaseReady();
+
+  const { error: fbErr } = await getSupabaseClient()
+    .from('hub_feedback')
+    .select('feedback_id')
+    .limit(1);
+  if (!fbErr) {
+    detectedFeedbackBackend = 'table';
+    return 'table';
+  }
+  if (!isMissingTableError(fbErr)) {
+    throw new Error(fbErr.message);
+  }
+
+  const { error: appsErr } = await getSupabaseClient()
+    .from('hub_online_apps')
+    .select('app_id')
+    .limit(1);
+  if (!appsErr) {
+    detectedFeedbackBackend = 'apps_row';
+    return 'apps_row';
+  }
+  if (!isMissingTableError(appsErr)) {
+    throw new Error(appsErr.message);
+  }
+
+  detectedFeedbackBackend = 'friendships_row';
+  return 'friendships_row';
+}
+
+async function readAllFeedbackItems(): Promise<{ backend: FeedbackStorageBackend; items: HubFeedbackDTO[] }> {
+  const backend = await resolveFeedbackBackend();
+
+  if (backend === 'table') {
+    const { data, error } = await getSupabaseClient()
+      .from('hub_feedback')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) {
+      if (isMissingTableError(error)) {
+        detectedFeedbackBackend = null;
+        return readAllFeedbackItems();
+      }
+      throw new Error(error.message);
+    }
+    const items = ((data as HubFeedbackRow[] | null) || []).map(mapFeedbackRow);
+    return { backend, items };
+  }
+
+  if (backend === 'apps_row') {
+    const { data, error } = await getSupabaseClient()
+      .from('hub_online_apps')
+      .select('app_id, pending_update')
+      .eq('app_id', SYSTEM_FEEDBACK_ROW_ID)
+      .maybeSingle<Pick<HubOnlineAppRow, 'app_id' | 'pending_update'>>();
+    if (error) {
+      if (isMissingTableError(error)) {
+        detectedFeedbackBackend = 'friendships_row';
+        return readAllFeedbackItems();
+      }
+      throw new Error(error.message);
+    }
+    const rawArr =
+      data?.pending_update &&
+      typeof data.pending_update === 'object' &&
+      '_hubFeedback' in data.pending_update
+        ? (data.pending_update as { _hubFeedback?: unknown[] })._hubFeedback
+        : [];
+    const items = (Array.isArray(rawArr) ? rawArr : [])
+      .map(normalizeHubFeedbackItem)
+      .filter((x): x is HubFeedbackDTO => Boolean(x))
+      .sort((a, b) => b.createdAtMs - a.createdAtMs);
+    return { backend, items };
+  }
+
+  const { data, error } = await getSupabaseClient()
+    .from('hub_friendships')
+    .select('pair_id, profiles')
+    .eq('pair_id', SYSTEM_FEEDBACK_ROW_ID)
+    .maybeSingle<{ pair_id: string; profiles: { items?: unknown[] } | null }>();
+  if (error) throw new Error(error.message);
+  const rawArr = data?.profiles && Array.isArray(data.profiles.items) ? data.profiles.items : [];
+  const items = rawArr
+    .map(normalizeHubFeedbackItem)
+    .filter((x): x is HubFeedbackDTO => Boolean(x))
+    .sort((a, b) => b.createdAtMs - a.createdAtMs);
+  return { backend, items };
+}
+
+async function writeFallbackFeedbackItems(backend: 'apps_row' | 'friendships_row', items: HubFeedbackDTO[]): Promise<void> {
+  const capped = items.slice(0, 200);
+  const nowIso = new Date().toISOString();
+
+  if (backend === 'apps_row') {
+    const { error } = await getSupabaseClient()
+      .from('hub_online_apps')
+      .upsert(
+        {
+          app_id: SYSTEM_FEEDBACK_ROW_ID,
+          name: 'System Feedback Queue',
+          description: 'Internal storage for AppsHub user feedback and complaints.',
+          icon: '📣',
+          author_uid: '__system__',
+          author_username: '__system__',
+          author_username_key: '__system__',
+          author_display_name: 'System',
+          source_mode: 'html',
+          code: '',
+          html_code: '',
+          css_code: '',
+          js_code: '',
+          status: 'disabled',
+          version: 1,
+          admin_note: '',
+          reviewed_by_uid: '',
+          has_pending_update: false,
+          pending_update: { _hubFeedback: capped },
+          updated_at: nowIso,
+        },
+        { onConflict: 'app_id' }
+      );
+    if (error) throw new Error(error.message);
+    return;
+  }
+
+  const { error } = await getSupabaseClient()
+    .from('hub_friendships')
+    .upsert(
+      {
+        pair_id: SYSTEM_FEEDBACK_ROW_ID,
+        user_a: '__system__',
+        user_b: '__feedback__',
+        requester_key: '__system__',
+        status: 'accepted',
+        profiles: { items: capped } as unknown as Record<string, ParticipantMiniProfile>,
+        updated_at: nowIso,
+      },
+      { onConflict: 'pair_id' }
+    );
+  if (error) throw new Error(error.message);
+}
+
+export async function fetchHubFeedbackFromSupabase(callerKey: string): Promise<{
+  ok: boolean;
+  isAdmin: boolean;
+  items: HubFeedbackDTO[];
+  error?: string;
+}> {
+  try {
+    if (!callerKey) return { ok: true, isAdmin: false, items: [] };
+    const [role, store] = await Promise.all([
+      fetchAccountRoleFromSupabase(callerKey),
+      readAllFeedbackItems(),
+    ]);
+    const isAdmin = role === 'admin';
+    const visible = isAdmin
+      ? store.items
+      : store.items.filter((item) => item.senderKey === callerKey);
+    return { ok: true, isAdmin, items: visible };
+  } catch (err) {
+    return {
+      ok: false,
+      isAdmin: false,
+      items: [],
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export async function submitHubFeedbackInSupabase(
+  senderMeta: HubAccountMeta,
+  input: SubmitHubFeedbackInput
+): Promise<{ ok: boolean; item?: HubFeedbackDTO; error?: string }> {
+  try {
+    await ensureSupabaseReady();
+    const senderKey = toSafeAccountKey(senderMeta.username);
+    if (!senderKey) throw new Error('Online Account required to submit feedback.');
+    const type: HubFeedbackType = input.type === 'complaint' ? 'complaint' : 'feedback';
+    const subject = String(input.subject || '').trim().slice(0, 100);
+    const message = String(input.message || '').trim().slice(0, 1000);
+    if (message.length < 3) {
+      throw new Error('Please write at least 3 characters for your feedback or complaint.');
+    }
+    const senderUsername = String(senderMeta.username || senderKey).slice(0, 40);
+    const senderDisplayName = String(senderMeta.displayName || senderUsername).slice(0, 60);
+    const rawAvatar = String(senderMeta.avatar || '');
+    const senderAvatar = rawAvatar.startsWith('data:image/')
+      ? (rawAvatar.length <= 2048 ? rawAvatar : '')
+      : rawAvatar.slice(0, 32);
+
+    const nowMs = Date.now();
+    const feedbackId = `fbk_${nowMs.toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const newItem: HubFeedbackDTO = {
+      feedbackId,
+      type,
+      subject,
+      message,
+      senderKey,
+      senderUsername,
+      senderDisplayName,
+      senderAvatar,
+      status: 'open',
+      createdAtMs: nowMs,
+      updatedAtMs: nowMs,
+      adminResponse: '',
+      respondedBy: '',
+      respondedByDisplayName: '',
+      respondedAtMs: 0,
+      convoPairId: '',
+      resolvedBy: '',
+      resolvedAtMs: 0,
+    };
+
+    const backend = await resolveFeedbackBackend();
+    if (backend === 'table') {
+      const { error } = await getSupabaseClient().from('hub_feedback').insert({
+        feedback_id: newItem.feedbackId,
+        type: newItem.type,
+        subject: newItem.subject,
+        message: newItem.message,
+        sender_key: newItem.senderKey,
+        sender_username: newItem.senderUsername,
+        sender_display_name: newItem.senderDisplayName,
+        sender_avatar: newItem.senderAvatar,
+        status: 'open',
+      });
+      if (error) throw new Error(error.message);
+      return { ok: true, item: newItem };
+    }
+
+    const store = await readAllFeedbackItems();
+    const next = [newItem, ...store.items.filter((i) => i.feedbackId !== feedbackId)];
+    await writeFallbackFeedbackItems(backend, next);
+    return { ok: true, item: newItem };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export async function respondHubFeedbackInSupabase(
+  callerKey: string,
+  input: RespondHubFeedbackInput
+): Promise<{
+  ok: boolean;
+  item?: HubFeedbackDTO;
+  pairId?: string;
+  friend?: {
+    ownerId: string;
+    usernameKey: string;
+    username: string;
+    displayName: string;
+    avatar: string;
+    role: 'user' | 'admin';
+  };
+  selfNote?: boolean;
+  error?: string;
+}> {
+  try {
+    const role = await fetchAccountRoleFromSupabase(callerKey);
+    if (role !== 'admin') {
+      throw new Error('Admin access required.');
+    }
+    const store = await readAllFeedbackItems();
+    const target = store.items.find((i) => i.feedbackId === input.feedbackId);
+    if (!target) {
+      throw new Error('Feedback item was not found.');
+    }
+
+    const adminMeta: HubAccountMeta = input.adminAccount?.username
+      ? input.adminAccount
+      : { username: callerKey, displayName: callerKey };
+    const adminUsername = String(adminMeta.username || callerKey).slice(0, 40);
+    const adminDisplayName = String(adminMeta.displayName || adminUsername).slice(0, 60);
+    const cleanResp = String(input.responseText || '').trim().slice(0, 500);
+    const nowMs = Date.now();
+    const startConvo = input.startConvo !== false;
+
+    const typeLabel = target.type === 'complaint' ? 'Complaint' : 'Feedback';
+    const subjectPart = target.subject ? ` — "${target.subject}"` : '';
+    const snippet = target.message.length > 90 ? target.message.slice(0, 87) + '...' : target.message;
+    const chatMessage = cleanResp
+      ? `📣 [AppsHub ${typeLabel}${subjectPart}]: ${cleanResp}`
+      : `📣 [AppsHub ${typeLabel}${subjectPart}]: Hi @${target.senderUsername}, following up on your message ("${snippet}").`;
+
+    let convoPairId = target.convoPairId;
+    let friendOut: {
+      ownerId: string;
+      usernameKey: string;
+      username: string;
+      displayName: string;
+      avatar: string;
+      role: 'user' | 'admin';
+    } | undefined;
+    let selfNote = false;
+
+    if (startConvo) {
+      if (toSafeAccountKey(adminUsername) === target.senderKey) {
+        selfNote = true;
+      } else {
+        const convoRes = await ensureAdminAppealConvoInSupabase(
+          adminMeta,
+          target.senderUsername,
+          chatMessage
+        );
+        convoPairId = convoRes.pairId;
+        friendOut = convoRes.friend;
+      }
+    }
+
+    const nextStatus: HubFeedbackStatus =
+      target.status === 'resolved' ? 'resolved' : startConvo && !selfNote ? 'in_convo' : target.status;
+    const storedResp =
+      cleanResp ||
+      (startConvo && !selfNote
+        ? `Admin @${adminUsername} started a conversation in Messaging.`
+        : target.adminResponse);
+
+    const updatedItem: HubFeedbackDTO = {
+      ...target,
+      status: nextStatus,
+      adminResponse: storedResp,
+      respondedBy: adminUsername,
+      respondedByDisplayName: adminDisplayName,
+      respondedAtMs: nowMs,
+      convoPairId: convoPairId || target.convoPairId,
+      updatedAtMs: nowMs,
+    };
+
+    if (store.backend === 'table') {
+      const { error } = await getSupabaseClient()
+        .from('hub_feedback')
+        .update({
+          status: updatedItem.status,
+          admin_response: updatedItem.adminResponse,
+          responded_by: updatedItem.respondedBy,
+          responded_by_display_name: updatedItem.respondedByDisplayName,
+          responded_at_ms: updatedItem.respondedAtMs,
+          convo_pair_id: updatedItem.convoPairId,
+          updated_at: new Date(nowMs).toISOString(),
+        })
+        .eq('feedback_id', target.feedbackId);
+      if (error) throw new Error(error.message);
+    } else {
+      const next = store.items.map((i) => (i.feedbackId === target.feedbackId ? updatedItem : i));
+      await writeFallbackFeedbackItems(store.backend, next);
+    }
+
+    return {
+      ok: true,
+      item: updatedItem,
+      pairId: convoPairId || undefined,
+      friend: friendOut,
+      selfNote,
+    };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export async function resolveHubFeedbackInSupabase(
+  callerKey: string,
+  input: ResolveHubFeedbackInput
+): Promise<{ ok: boolean; item?: HubFeedbackDTO; error?: string }> {
+  try {
+    const role = await fetchAccountRoleFromSupabase(callerKey);
+    if (role !== 'admin') {
+      throw new Error('Admin access required.');
+    }
+    const store = await readAllFeedbackItems();
+    const target = store.items.find((i) => i.feedbackId === input.feedbackId);
+    if (!target) {
+      throw new Error('Feedback item was not found.');
+    }
+
+    const nowMs = Date.now();
+    const nextStatus: HubFeedbackStatus = input.status === 'open' ? 'open' : 'resolved';
+    const note = String(input.resolutionNote || '').trim().slice(0, 500);
+
+    const updatedItem: HubFeedbackDTO = {
+      ...target,
+      status: nextStatus === 'open' ? (target.convoPairId ? 'in_convo' : 'open') : 'resolved',
+      adminResponse: note || target.adminResponse,
+      resolvedBy: nextStatus === 'resolved' ? callerKey : '',
+      resolvedAtMs: nextStatus === 'resolved' ? nowMs : 0,
+      updatedAtMs: nowMs,
+    };
+
+    if (store.backend === 'table') {
+      const { error } = await getSupabaseClient()
+        .from('hub_feedback')
+        .update({
+          status: updatedItem.status,
+          admin_response: updatedItem.adminResponse,
+          resolved_by: updatedItem.resolvedBy,
+          resolved_at_ms: updatedItem.resolvedAtMs,
+          updated_at: new Date(nowMs).toISOString(),
+        })
+        .eq('feedback_id', target.feedbackId);
+      if (error) throw new Error(error.message);
+    } else {
+      const next = store.items.map((i) => (i.feedbackId === target.feedbackId ? updatedItem : i));
+      await writeFallbackFeedbackItems(store.backend, next);
+    }
+
+    return { ok: true, item: updatedItem };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export async function subscribeHubFeedbackRealtime(onChange: () => void): Promise<() => void> {
+  const channel: RealtimeChannel = getSupabaseClient()
+    .channel(`hub_feedback_${Date.now()}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_feedback' }, () => {
+      onChange();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_online_apps' }, (payload) => {
+      const rec = (payload.new || payload.old || {}) as Partial<HubOnlineAppRow>;
+      if (rec.app_id === SYSTEM_FEEDBACK_ROW_ID) {
+        onChange();
+      }
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_friendships' }, (payload) => {
+      const rec = (payload.new || payload.old || {}) as Partial<HubFriendshipRow>;
+      if (rec.pair_id === SYSTEM_FEEDBACK_ROW_ID) {
+        onChange();
+      }
+    })
+    .subscribe();
+
+  return () => {
+    const c = getSupabaseClient();
+    c.removeChannel(channel);
+  };
+}
+

@@ -21,6 +21,8 @@ import {
   fetchChatMessagesFromSupabase,
   fetchChatsFromSupabase,
   fetchFriendshipsFromSupabase,
+  fetchGiftedWidgetsFromSupabase,
+  fetchHubFeedbackFromSupabase,
   fetchOnlineAccountFromSupabase,
   fetchOnlineApps,
   loginOnlineAccountFromSupabase,
@@ -28,20 +30,26 @@ import {
   registerOnlineAccountInSupabase,
   removeFriendshipInSupabase,
   reportOnlineApp,
+  resolveHubFeedbackInSupabase,
   resolveOnlineAppAppeal,
   resolveOnlineAppReport,
+  respondHubFeedbackInSupabase,
   reviewOnlineApp,
   sendMessageInSupabase,
+  setAccountGiftedWidgetsInSupabase,
   setAccountModeration,
   setAccountRoleInSupabase,
+  submitHubFeedbackInSupabase,
   submitOnlineApp,
   submitOnlineAppAppeal,
+  subscribeHubFeedbackRealtime,
   subscribeOnlineApps,
   subscribeUserSocialRealtime,
   syncOnlineAccountToSupabase,
   syncSingleBucketToSupabase,
   updateOnlineApp,
   deleteOnlineApp,
+  type HubFeedbackType,
   type OnlineAppAppealTargetType,
   type OnlineAppDataStorageMode,
   type OnlineAppSourceMode,
@@ -64,6 +72,7 @@ export default function App() {
   const tablesReadyRef = useRef<boolean>(false);
   const unsubRealtimeRef = useRef<(() => void) | null>(null);
   const unsubOnlineAppsRef = useRef<(() => void) | null>(null);
+  const unsubFeedbackRef = useRef<(() => void) | null>(null);
   const pollTimerRef = useRef<number | null>(null);
 
   const postToHub = (msg: Record<string, unknown>) => {
@@ -76,6 +85,8 @@ export default function App() {
   const clearRealtime = () => {
     unsubRealtimeRef.current?.();
     unsubRealtimeRef.current = null;
+    unsubFeedbackRef.current?.();
+    unsubFeedbackRef.current = null;
     if (pollTimerRef.current !== null) {
       window.clearInterval(pollTimerRef.current);
       pollTimerRef.current = null;
@@ -141,10 +152,41 @@ export default function App() {
     }
   };
 
+  const refreshGiftedWidgets = async (myKey: string) => {
+    try {
+      const widgets = await fetchGiftedWidgetsFromSupabase(myKey);
+      postToHub({
+        type: 'MYAPPS_FB_GIFTED_WIDGETS',
+        usernameKey: myKey,
+        widgets,
+      });
+    } catch {
+      // Non-fatal
+    }
+  };
+
+  const refreshHubFeedback = async (myKey: string) => {
+    try {
+      const res = await fetchHubFeedbackFromSupabase(myKey);
+      if (res.ok) {
+        postToHub({
+          type: 'MYAPPS_FB_FEEDBACK_LIST',
+          ok: true,
+          isAdmin: res.isAdmin,
+          items: res.items,
+        });
+      }
+    } catch {
+      // Non-fatal
+    }
+  };
+
   const attachSocialForKey = async (myKey: string) => {
     clearRealtime();
     activeKeyRef.current = myKey;
     await refreshSocialState(myKey);
+    void refreshGiftedWidgets(myKey);
+    void refreshHubFeedback(myKey);
     unsubRealtimeRef.current = await subscribeUserSocialRealtime(
       myKey,
       () => {
@@ -152,11 +194,19 @@ export default function App() {
       },
       () => {
         if (activeKeyRef.current) void refreshSocialState(activeKeyRef.current);
+      },
+      () => {
+        if (activeKeyRef.current) void refreshGiftedWidgets(activeKeyRef.current);
       }
     );
+    unsubFeedbackRef.current = await subscribeHubFeedbackRealtime(() => {
+      if (activeKeyRef.current) void refreshHubFeedback(activeKeyRef.current);
+    });
     pollTimerRef.current = window.setInterval(() => {
       if (activeKeyRef.current && tablesReadyRef.current) {
         void refreshSocialState(activeKeyRef.current);
+        void refreshGiftedWidgets(activeKeyRef.current);
+        void refreshHubFeedback(activeKeyRef.current);
       }
     }, 5000);
   };
@@ -551,7 +601,7 @@ export default function App() {
             ok: true,
             targetUsername: result.targetUsername,
             role: result.role,
-            dashboard: { isAdmin: true, accounts: result.accounts },
+            dashboard: { isAdmin: result.callerIsAdmin, accounts: result.accounts },
           });
         } catch (err) {
           postToHub({
@@ -619,6 +669,41 @@ export default function App() {
             type: 'MYAPPS_FB_ADMIN_ACTION_RESULT',
             ok: false,
             error: formatReadableError(err),
+          });
+        }
+        return;
+      }
+
+      if (data.type === 'MYAPPS_FB_ADMIN_SET_GIFTED_WIDGETS' && data.payload) {
+        try {
+          const callerKey = activeKeyRef.current || '';
+          const targetUsername = String(data.payload.username || '');
+          const widgets = data.payload.widgets || [];
+          const result = await setAccountGiftedWidgetsInSupabase(callerKey, targetUsername, widgets);
+          postToHub({
+            type: 'MYAPPS_FB_ADMIN_ACTION_RESULT',
+            ok: true,
+            action: 'gift',
+            targetUsername: result.targetUsername,
+            usernameKey: result.usernameKey,
+            giftedWidgets: result.giftedWidgets,
+            dashboard: { isAdmin: true, accounts: result.accounts },
+            requestId: data.requestId || null,
+          });
+          if (activeKeyRef.current && activeKeyRef.current === result.usernameKey) {
+            postToHub({
+              type: 'MYAPPS_FB_GIFTED_WIDGETS',
+              usernameKey: result.usernameKey,
+              widgets: result.giftedWidgets,
+            });
+          }
+        } catch (err) {
+          postToHub({
+            type: 'MYAPPS_FB_ADMIN_ACTION_RESULT',
+            ok: false,
+            action: 'gift',
+            error: formatReadableError(err),
+            requestId: data.requestId || null,
           });
         }
         return;
@@ -926,6 +1011,125 @@ export default function App() {
         }
         return;
       }
+
+      if (data.type === 'MYAPPS_FB_FEEDBACK_LOAD') {
+        try {
+          const callerKey = activeKeyRef.current || '';
+          const res = await fetchHubFeedbackFromSupabase(callerKey);
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_LIST',
+            requestId: data.requestId || null,
+            ...res,
+          });
+        } catch (err) {
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_LIST',
+            requestId: data.requestId || null,
+            ok: false,
+            isAdmin: false,
+            items: [],
+            error: formatReadableError(err),
+          });
+        }
+        return;
+      }
+
+      if (data.type === 'MYAPPS_FB_FEEDBACK_SUBMIT' && data.payload) {
+        try {
+          const account = data.payload.account as HubAccountMeta;
+          const fbType: HubFeedbackType = data.payload.type === 'complaint' ? 'complaint' : 'feedback';
+          const subject = String(data.payload.subject || '');
+          const message = String(data.payload.message || '');
+          const res = await submitHubFeedbackInSupabase(account, { type: fbType, subject, message });
+          if (res.ok && activeKeyRef.current) {
+            await refreshHubFeedback(activeKeyRef.current);
+          }
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_RESULT',
+            requestId: data.requestId || null,
+            action: 'submit',
+            ...res,
+          });
+        } catch (err) {
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_RESULT',
+            requestId: data.requestId || null,
+            action: 'submit',
+            ok: false,
+            error: formatReadableError(err),
+          });
+        }
+        return;
+      }
+
+      if (data.type === 'MYAPPS_FB_FEEDBACK_RESPOND' && data.payload) {
+        try {
+          const callerKey = activeKeyRef.current || '';
+          const feedbackId = String(data.payload.feedbackId || '');
+          const responseText = String(data.payload.responseText || '');
+          const startConvo = data.payload.startConvo !== false;
+          const adminAccount = data.payload.adminAccount as HubAccountMeta | undefined;
+          const res = await respondHubFeedbackInSupabase(callerKey, {
+            feedbackId,
+            responseText,
+            startConvo,
+            adminAccount,
+          });
+          if (res.ok && activeKeyRef.current) {
+            await Promise.all([
+              refreshHubFeedback(activeKeyRef.current),
+              refreshSocialState(activeKeyRef.current),
+            ]);
+          }
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_RESULT',
+            requestId: data.requestId || null,
+            action: 'respond',
+            ...res,
+          });
+        } catch (err) {
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_RESULT',
+            requestId: data.requestId || null,
+            action: 'respond',
+            ok: false,
+            error: formatReadableError(err),
+          });
+        }
+        return;
+      }
+
+      if (data.type === 'MYAPPS_FB_FEEDBACK_RESOLVE' && data.payload) {
+        try {
+          const callerKey = activeKeyRef.current || '';
+          const feedbackId = String(data.payload.feedbackId || '');
+          const status = data.payload.status === 'open' ? 'open' : 'resolved';
+          const resolutionNote = String(data.payload.resolutionNote || '');
+          const res = await resolveHubFeedbackInSupabase(callerKey, {
+            feedbackId,
+            status,
+            resolutionNote,
+          });
+          if (res.ok && activeKeyRef.current) {
+            await refreshHubFeedback(activeKeyRef.current);
+          }
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_RESULT',
+            requestId: data.requestId || null,
+            action: 'resolve',
+            ...res,
+          });
+        } catch (err) {
+          postToHub({
+            type: 'MYAPPS_FB_FEEDBACK_RESULT',
+            requestId: data.requestId || null,
+            action: 'resolve',
+            ok: false,
+            error: formatReadableError(err),
+          });
+        }
+        return;
+      }
     };
 
     window.addEventListener('message', handleMessage);
@@ -936,7 +1140,7 @@ export default function App() {
     <div className="w-full h-screen overflow-hidden m-0 p-0 bg-[#f3f5f9] dark:bg-[#111522]">
       <iframe
         ref={iframeRef}
-        src={`${import.meta.env.BASE_URL}assets/aistudio/My-Apps-Hub_f6c97383.html?v=202611300079`}
+        src={`${import.meta.env.BASE_URL}assets/aistudio/My-Apps-Hub_f6c97383.html?v=202612100004`}
         title="My Apps Hub"
         className="w-full h-full border-0 block"
         allow="camera; microphone; accelerometer; gyroscope; display-capture; gamepad; file-picker"
