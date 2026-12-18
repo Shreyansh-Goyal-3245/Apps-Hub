@@ -33,7 +33,7 @@ export type BucketName = (typeof VALID_BUCKETS)[number];
 export type AccountModerationStatus = 'active' | 'suspended' | 'banned';
 export type OnlineAppStatus = 'pending' | 'approved' | 'rejected' | 'disabled';
 export type OnlineAppSourceMode = 'html' | 'bundle' | 'link';
-export type OnlineAppDataStorageMode = 'self' | 'hub_getSupabaseClient()';
+export type OnlineAppDataStorageMode = 'self' | 'hub_supabase';
 
 export interface CloudBucketPayload {
   items?: Record<string, unknown>[];
@@ -1712,7 +1712,7 @@ function normalizeNormalizedAppPayload(input: SubmitOnlineAppInput): {
   const icon = String(input.icon || '🌐').trim().slice(0, 16) || '🌐';
 
   if (sourceMode === 'link') {
-    if (input.dataStorageMode === 'hub_getSupabaseClient()') {
+    if (input.dataStorageMode === 'hub_supabase') {
       throw new Error('Online Link apps must manage and store user data themselves.');
     }
     const appUrl = validateSafeHttpUrl(input.appUrl || '');
@@ -1732,7 +1732,7 @@ function normalizeNormalizedAppPayload(input: SubmitOnlineAppInput): {
   }
 
   const dataStorageMode: OnlineAppDataStorageMode =
-    input.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self';
+    input.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self';
 
   return {
     name,
@@ -1837,8 +1837,8 @@ function extractLiveMetaFromRow(row: HubOnlineAppRow): OnlineAppLiveMeta {
     about: typeof metaObj.about === 'string' ? metaObj.about : (typeof row.about === 'string' ? row.about : ''),
     appUrl: typeof metaObj.appUrl === 'string' ? metaObj.appUrl : (typeof row.app_url === 'string' ? row.app_url : ''),
     dataStorageMode:
-      metaObj.dataStorageMode === 'hub_getSupabaseClient()' || row.data_storage_mode === 'hub_getSupabaseClient()'
-        ? 'hub_getSupabaseClient()'
+      metaObj.dataStorageMode === 'hub_supabase' || row.data_storage_mode === 'hub_supabase'
+        ? 'hub_supabase'
         : 'self',
     sourceMode: normalizeSourceMode(metaObj.sourceMode || row.source_mode),
     reports: normalizeReportsList(metaObj.reports, row.app_id),
@@ -1874,7 +1874,7 @@ async function mapOnlineAppRowAsync(row: HubOnlineAppRow): Promise<OnlineAppDTO>
   const liveMeta = extractLiveMetaFromRow(row);
   const sourceMode = normalizeSourceMode(liveMeta.sourceMode || row.source_mode);
   const dataStorageMode: OnlineAppDataStorageMode =
-    sourceMode === 'link' ? 'self' : (liveMeta.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self');
+    sourceMode === 'link' ? 'self' : (liveMeta.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self');
 
   const [code, htmlCode, cssCode, jsCode, about] = await Promise.all([
     decompressTextGzip(row.code || ''),
@@ -1896,7 +1896,7 @@ async function mapOnlineAppRowAsync(row: HubOnlineAppRow): Promise<OnlineAppDTO>
     const pu = rawPending as Partial<OnlineAppPendingUpdateDTO>;
     const puSourceMode = normalizeSourceMode(pu.sourceMode);
     const puStorageMode: OnlineAppDataStorageMode =
-      puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self');
+      puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self');
     const [pCode, pHtml, pCss, pJs, pAbout] = await Promise.all([
       decompressTextGzip(pu.code || ''),
       decompressTextGzip(pu.htmlCode || ''),
@@ -2239,7 +2239,7 @@ export async function reviewOnlineAppInSupabase(
       const pu = rawPu as Partial<OnlineAppPendingUpdateDTO>;
       const puSourceMode = normalizeSourceMode(pu.sourceMode);
       const puStorageMode: OnlineAppDataStorageMode =
-        puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_getSupabaseClient()' ? 'hub_getSupabaseClient()' : 'self');
+        puSourceMode === 'link' ? 'self' : (pu.dataStorageMode === 'hub_supabase' ? 'hub_supabase' : 'self');
       patch.name = pu.name || existing.name;
       patch.description = pu.description ?? existing.description;
       patch.icon = pu.icon || existing.icon;
