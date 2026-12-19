@@ -1,0 +1,9 @@
+name = "appshub-ai-proxy"
+compatibility_date = "2026-12-18"
+main = "src/api-proxy.ts"
+
+[[observability.enabled]]
+logs = true
+
+[vars]
+UPSTREAM_USER_AGENT = "Mozilla/5.0 (compatible; MyAppsHub/1.0)"

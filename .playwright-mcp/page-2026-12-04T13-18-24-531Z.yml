@@ -1,0 +1,95 @@
+- generic [ref=f15e1]:
+  - generic [ref=f15e4]:
+    - link "Skip to content" [ref=f15e6] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=f15e9]:
+      - navigation [ref=f15e10]:
+        - generic [ref=f15e11]:
+          - button "S Apps Hub main" [ref=f15e200]:
+            - generic [ref=f15e13]: S
+            - generic [ref=f15e14]:
+              - generic [ref=f15e15]: Apps Hub
+              - generic [ref=f15e16]: main
+          - button "Connect" [ref=f15e25] [cursor=pointer]
+        - generic [ref=f15e29]:
+          - button [ref=f15e30] [cursor=pointer]:
+            - figure [ref=f15e32]
+          - button "Open menu" [ref=f15e35] [cursor=pointer]
+      - navigation "Floating toolbar" [ref=f15e38]:
+        - generic [ref=f15e39]:
+          - button [ref=f15e40] [cursor=pointer]
+          - button "Help" [ref=f15e46] [cursor=pointer]
+          - button "Advisor Center" [ref=f15e54] [cursor=pointer]
+          - button "SQL Editor" [ref=f15e60] [cursor=pointer]
+          - button "AI Assistant" [ref=f15e66] [cursor=pointer]
+    - main [ref=f15e78]:
+      - main [ref=f15e83]:
+        - generic [ref=f15e84]:
+          - generic [ref=f15e85]:
+            - tablist [ref=f15e87]:
+              - generic [ref=f15e88]:
+                - generic [ref=f15e90]:
+                  - generic [ref=f15e91]:
+                    - tab "List Tables in Public Schema" [ref=f15e92] [cursor=pointer]
+                    - button "Close tab" [ref=f15e104] [cursor=pointer]
+                  - separator [ref=f15e108]
+                - generic [ref=f15e291]:
+                  - generic [ref=f15e292]:
+                    - tab "List Public Tables" [selected] [ref=f15e293] [cursor=pointer]
+                    - button "Close tab" [ref=f15e306] [cursor=pointer]
+                  - separator [ref=f15e310]
+                - button [ref=f15e311]
+            - status [ref=f15e132]
+          - generic [ref=f15e212]:
+            - generic [ref=f15e213]:
+              - generic [ref=f15e313]: Unsaved edits
+              - button "More actions" [ref=f15e214] [cursor=pointer]
+              - generic [ref=f15e220]:
+                - 'button "Query source: Database" [ref=f15e221] [cursor=pointer]':
+                  - generic [ref=f15e227]: Database
+                - generic [ref=f15e231]:
+                  - button "Save" [ref=f15e314] [cursor=pointer]:
+                    - generic [ref=f15e317]: Ctrl S
+                  - button "Run" [ref=f15e232] [cursor=pointer]:
+                    - generic [ref=f15e359]: Ctrl ↵
+            - generic [ref=f15e236]:
+              - code [ref=f15e244]:
+                - generic [ref=f15e245]:
+                  - generic [ref=f15e319]: "1"
+                  - generic [aria-hidden] [ref=f15e255]:
+                    - generic [ref=f15e360]: SELECT table_name FROM information_schema.tables WHERE table_schema =
+                    - generic [ref=f15e362]: "'public' ORDER BY table_name;SELECT * FROM hub_accounts LIMIT 10;"
+                  - textbox "Editor content" [active] [ref=f15e260]: SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;SELECT * FROM hub_accounts LIMIT 10;
+              - separator [ref=f15e261]
+              - generic [ref=f15e272]:
+                - tablist [ref=f15e273]:
+                  - generic [ref=f15e274]:
+                    - tab "Results" [selected] [ref=f15e275] [cursor=pointer]
+                    - tab "Chart" [ref=f15e277] [cursor=pointer]
+                  - generic [ref=f15e333]:
+                    - button "1 row" [ref=f15e364]:
+                      - paragraph [ref=f15e365]:
+                        - generic [ref=f15e366]: 1 row
+                    - button "Export" [ref=f15e337] [cursor=pointer]
+                - grid [ref=f15e367]:
+                  - row [ref=f15e368]:
+                    - columnheader "username_key" [ref=f15e369]
+                    - columnheader "username" [ref=f15e372]
+                    - columnheader "display_name" [ref=f15e375]
+                    - columnheader "avatar" [ref=f15e378]
+                    - columnheader "password_hash" [ref=f15e381]
+                    - columnheader "role" [ref=f15e384]
+                  - row [ref=f15e387]:
+                    - gridcell "shreyansh" [ref=f15e388]
+                    - gridcell "Shreyansh" [ref=f15e390]
+                    - gridcell "Shreyansh" [ref=f15e392]
+                    - gridcell "💻" [ref=f15e394]
+                    - gridcell [ref=f15e396]:
+                      - generic [ref=f15e397]:
+                        - text: 157fe53c01de35955a278c31a4be09a4da58d20d6cd2bcae9d5494131b2d8996
+                        - button "View full cell content" [ref=f15e399] [cursor=pointer]
+                    - gridcell "admin" [ref=f15e410]
+  - region "Notifications alt+T"
+  - generic [ref=f15e289]:
+    - alert
+    - alert

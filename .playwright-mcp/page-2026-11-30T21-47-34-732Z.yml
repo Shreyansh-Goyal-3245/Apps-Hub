@@ -1,0 +1,89 @@
+- generic [ref=f12e1]:
+  - generic [ref=f12e4]:
+    - link "Skip to content" [ref=f12e6] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=f12e9]:
+      - navigation [ref=f12e10]:
+        - generic [ref=f12e11]:
+          - button "S Apps Hub main" [ref=f12e214]:
+            - generic [ref=f12e13]: S
+            - generic [ref=f12e14]:
+              - generic [ref=f12e15]: Apps Hub
+              - generic [ref=f12e16]: main
+          - button "Connect" [ref=f12e25] [cursor=pointer]
+        - generic [ref=f12e29]:
+          - button [ref=f12e30] [cursor=pointer]:
+            - figure [ref=f12e215]
+          - button "Open menu" [ref=f12e35] [cursor=pointer]
+      - navigation "Floating toolbar" [ref=f12e38]:
+        - generic [ref=f12e39]:
+          - button [ref=f12e40] [cursor=pointer]
+          - button "Help" [ref=f12e46] [cursor=pointer]
+          - button "Advisor Center" [ref=f12e54] [cursor=pointer]
+          - button "SQL Editor" [ref=f12e60] [cursor=pointer]
+          - button "AI Assistant" [ref=f12e66] [cursor=pointer]
+    - main [ref=f12e78]:
+      - main [ref=f12e83]:
+        - generic [ref=f12e84]:
+          - generic [ref=f12e85]:
+            - tablist [ref=f12e87]:
+              - generic [ref=f12e88]:
+                - generic [ref=f12e90]:
+                  - generic [ref=f12e91]:
+                    - tab "List Tables in Public Schema" [ref=f12e92] [cursor=pointer]
+                    - button "Close tab" [ref=f12e104] [cursor=pointer]
+                  - separator [ref=f12e108]
+                - generic [ref=f12e219]:
+                  - generic [ref=f12e220]:
+                    - tab "List Public Tables" [selected] [ref=f12e221] [cursor=pointer]
+                    - button "Close tab" [ref=f12e234] [cursor=pointer]
+                  - separator [ref=f12e238]
+                - button [ref=f12e239]
+            - status [ref=f12e121]
+          - generic [ref=f12e123]:
+            - generic [ref=f12e124]:
+              - generic [ref=f12e241]: Unsaved edits
+              - button "More actions" [ref=f12e133] [cursor=pointer]
+              - generic [ref=f12e139]:
+                - 'button "Query source: Database" [ref=f12e242] [cursor=pointer]':
+                  - generic [ref=f12e248]: Database
+                - generic [ref=f12e163]:
+                  - button "Save" [ref=f12e252] [cursor=pointer]:
+                    - generic [ref=f12e255]: Ctrl S
+                  - button "Run" [ref=f12e164] [cursor=pointer]:
+                    - generic [ref=f12e256]: Ctrl ↵
+            - generic [ref=f12e168]:
+              - code [ref=f12e176]:
+                - generic [ref=f12e177]:
+                  - generic [ref=f12e257]: "1"
+                  - generic [aria-hidden] [ref=f12e187]:
+                    - generic [ref=f12e266]: SELECT table_name FROM information_schema.tables WHERE table_schema =
+                    - generic [ref=f12e268]: "'public' ORDER BY table_name;"
+                  - textbox "Editor content" [ref=f12e190]: SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;
+              - separator [ref=f12e192]
+              - generic [ref=f12e203]:
+                - tablist [ref=f12e204]:
+                  - generic [ref=f12e205]:
+                    - tab "Results" [selected] [ref=f12e206] [cursor=pointer]
+                    - tab "Chart" [ref=f12e208] [cursor=pointer]
+                  - generic [ref=f12e271]:
+                    - button "4 rows(Limited to only 100 rows)" [ref=f12e272]:
+                      - paragraph [ref=f12e273]:
+                        - generic [ref=f12e274]: 4 rows
+                        - text: (Limited to only 100 rows)
+                    - button "Export" [ref=f12e275] [cursor=pointer]
+                - grid [ref=f12e280]:
+                  - row [ref=f12e281]:
+                    - columnheader "table_name" [ref=f12e282]
+                  - row [ref=f12e285]:
+                    - gridcell "hub_accounts" [ref=f12e286]
+                  - row [ref=f12e288]:
+                    - gridcell "hub_friendships" [ref=f12e289]
+                  - row [ref=f12e291]:
+                    - gridcell "hub_messages" [ref=f12e292]
+                  - row [ref=f12e294]:
+                    - gridcell "hub_online_apps" [ref=f12e295]
+  - region "Notifications alt+T"
+  - generic [ref=f12e213]:
+    - alert
+    - alert

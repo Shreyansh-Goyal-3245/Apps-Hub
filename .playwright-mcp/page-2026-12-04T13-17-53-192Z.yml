@@ -1,0 +1,62 @@
+- generic [active] [ref=f15e1]:
+  - generic [ref=f15e4]:
+    - link "Skip to content" [ref=f15e6] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=f15e9]:
+      - navigation [ref=f15e10]:
+        - generic [ref=f15e11]:
+          - button "O Apps Hub main" [ref=f15e12]:
+            - generic [ref=f15e13]: O
+            - generic [ref=f15e14]:
+              - generic [ref=f15e15]: Apps Hub
+              - generic [ref=f15e16]: main
+          - button "Connect" [ref=f15e25] [cursor=pointer]
+        - generic [ref=f15e29]:
+          - button [ref=f15e30] [cursor=pointer]:
+            - figure [ref=f15e32]
+          - button "Open menu" [ref=f15e35] [cursor=pointer]
+      - navigation "Floating toolbar" [ref=f15e38]:
+        - generic [ref=f15e39]:
+          - button [ref=f15e40] [cursor=pointer]
+          - button "Help" [ref=f15e46] [cursor=pointer]
+          - button "Advisor Center" [ref=f15e54] [cursor=pointer]
+          - button "SQL Editor" [ref=f15e60] [cursor=pointer]
+          - button "AI Assistant" [ref=f15e66] [cursor=pointer]
+    - main [ref=f15e78]:
+      - main [ref=f15e83]:
+        - generic [ref=f15e84]:
+          - generic [ref=f15e85]:
+            - tablist [ref=f15e87]:
+              - generic [ref=f15e88]:
+                - generic [ref=f15e90]:
+                  - generic [ref=f15e91]:
+                    - tab "List Tables in Public Schema" [ref=f15e92] [cursor=pointer]
+                    - button "Close tab" [ref=f15e104] [cursor=pointer]
+                  - separator [ref=f15e108]
+                - generic [ref=f15e110]:
+                  - generic [ref=f15e111]:
+                    - tab "List Public Tables" [selected] [ref=f15e112] [cursor=pointer]
+                    - button "Close tab" [ref=f15e124] [cursor=pointer]
+                  - separator [ref=f15e128]
+                - button [ref=f15e129]
+            - status [ref=f15e132]
+          - generic [ref=f15e134]:
+            - generic [ref=f15e135]:
+              - generic [ref=f15e136]:
+                - generic [ref=f15e137]: Autosave enabled
+                - button "Disable autosave" [ref=f15e138] [cursor=pointer]
+              - button "More actions" [ref=f15e144] [cursor=pointer]
+              - generic [ref=f15e150]:
+                - generic [ref=f15e151]:
+                  - generic [ref=f15e152] [cursor=pointer]:
+                    - generic [ref=f15e153]: Source
+                    - button "Primary database" [ref=f15e154]
+                  - button "Role postgres" [ref=f15e162] [cursor=pointer]:
+                    - generic [ref=f15e164]:
+                      - generic [ref=f15e165]: Role
+                      - generic [ref=f15e166]: postgres
+                - button "Limit 100 rows" [ref=f15e169] [cursor=pointer]
+                - button "Run" [ref=f15e175] [cursor=pointer]:
+                  - generic [ref=f15e178]: Ctrl ↵
+            - separator [ref=f15e186]
+  - region "Notifications alt+T"

@@ -1,0 +1,36 @@
+- generic [ref=f3e1]:
+  - generic [ref=f3e4]:
+    - link "Skip to content" [ref=f3e6] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=f3e9]:
+      - navigation [ref=f3e10]:
+        - generic [ref=f3e11]:
+          - button "O Apps Hub main" [ref=f3e12]:
+            - generic [ref=f3e13]: O
+            - generic [ref=f3e14]:
+              - generic [ref=f3e15]: Apps Hub
+              - generic [ref=f3e16]: main
+          - button "Connect" [ref=f3e25] [cursor=pointer]
+        - generic [ref=f3e29]:
+          - button [ref=f3e30] [cursor=pointer]
+          - button "Open menu" [ref=f3e35] [cursor=pointer]
+      - navigation "Floating toolbar" [ref=f3e38]:
+        - generic [ref=f3e39]:
+          - button [ref=f3e40] [cursor=pointer]
+          - button "Help" [ref=f3e46] [cursor=pointer]
+          - button "Advisor Center" [ref=f3e54] [cursor=pointer]
+          - button "SQL Editor" [ref=f3e60] [cursor=pointer]
+          - button "AI Assistant" [ref=f3e66] [cursor=pointer]
+    - main [ref=f3e78]:
+      - main [ref=f3e83]:
+        - generic [ref=f3e85]:
+          - tablist [ref=f3e87]:
+            - generic [ref=f3e88]:
+              - generic [ref=f3e90]:
+                - generic [ref=f3e91]:
+                  - tab "hub_accounts" [selected] [ref=f3e92] [cursor=pointer]
+                  - button "Close tab" [ref=f3e99] [cursor=pointer]
+                - separator [ref=f3e103]
+              - button [ref=f3e104]
+          - status [ref=f3e107]
+  - region "Notifications alt+T"

@@ -1,0 +1,30 @@
+- generic [ref=f6e1]:
+  - generic [ref=f6e4]:
+    - link "Skip to content" [ref=f6e6] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=f6e9]:
+      - navigation [ref=f6e10]:
+        - button "Connect" [disabled] [ref=f6e13]
+        - generic [ref=f6e18]:
+          - button [ref=f6e19] [cursor=pointer]
+          - button "Open menu" [ref=f6e24] [cursor=pointer]
+      - navigation "Floating toolbar" [ref=f6e27]:
+        - generic [ref=f6e28]:
+          - button [ref=f6e29] [cursor=pointer]
+          - button "Help" [ref=f6e35] [cursor=pointer]
+          - button "Advisor Center" [ref=f6e43] [cursor=pointer]
+          - button "SQL Editor" [ref=f6e49] [cursor=pointer]
+          - button "AI Assistant" [ref=f6e55] [cursor=pointer]
+    - main [ref=f6e67]:
+      - main [ref=f6e72]:
+        - generic [ref=f6e74]:
+          - tablist [ref=f6e76]:
+            - generic [ref=f6e77]:
+              - generic [ref=f6e79]:
+                - generic [ref=f6e80]:
+                  - tab "hub_accounts" [selected] [ref=f6e81] [cursor=pointer]
+                  - button "Close tab" [ref=f6e88] [cursor=pointer]
+                - separator [ref=f6e92]
+              - button [ref=f6e93]
+          - status [ref=f6e96]
+  - region "Notifications alt+T"

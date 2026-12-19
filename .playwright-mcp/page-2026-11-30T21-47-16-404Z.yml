@@ -1,0 +1,76 @@
+- generic [ref=f12e1]:
+  - generic [ref=f12e4]:
+    - link "Skip to content" [ref=f12e6] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=f12e9]:
+      - navigation [ref=f12e10]:
+        - generic [ref=f12e11]:
+          - button "O Apps Hub main" [ref=f12e12]:
+            - generic [ref=f12e13]: O
+            - generic [ref=f12e14]:
+              - generic [ref=f12e15]: Apps Hub
+              - generic [ref=f12e16]: main
+          - button "Connect" [ref=f12e25] [cursor=pointer]
+        - generic [ref=f12e29]:
+          - button [ref=f12e30] [cursor=pointer]
+          - button "Open menu" [ref=f12e35] [cursor=pointer]
+      - navigation "Floating toolbar" [ref=f12e38]:
+        - generic [ref=f12e39]:
+          - button [ref=f12e40] [cursor=pointer]
+          - button "Help" [ref=f12e46] [cursor=pointer]
+          - button "Advisor Center" [ref=f12e54] [cursor=pointer]
+          - button "SQL Editor" [ref=f12e60] [cursor=pointer]
+          - button "AI Assistant" [ref=f12e66] [cursor=pointer]
+    - main [ref=f12e78]:
+      - main [ref=f12e83]:
+        - generic [ref=f12e84]:
+          - generic [ref=f12e85]:
+            - tablist [ref=f12e87]:
+              - generic [ref=f12e88]:
+                - generic [ref=f12e90]:
+                  - generic [ref=f12e91]:
+                    - tab "List Tables in Public Schema" [ref=f12e92] [cursor=pointer]
+                    - button "Close tab" [ref=f12e104] [cursor=pointer]
+                  - separator [ref=f12e108]
+                - generic [ref=f12e109]:
+                  - tab "New" [selected] [ref=f12e110] [cursor=pointer]
+                  - button "Close new tab" [ref=f12e116] [cursor=pointer]
+            - status [ref=f12e121]
+          - generic [ref=f12e123]:
+            - generic [ref=f12e124]:
+              - generic [ref=f12e125]:
+                - generic [ref=f12e126]: Autosave enabled
+                - button "Disable autosave" [ref=f12e127] [cursor=pointer]
+              - button "More actions" [ref=f12e133] [cursor=pointer]
+              - generic [ref=f12e139]:
+                - generic [ref=f12e140]:
+                  - generic [ref=f12e141] [cursor=pointer]:
+                    - generic [ref=f12e142]: Source
+                    - button "Primary database" [ref=f12e143]
+                  - button "Role postgres" [ref=f12e151] [cursor=pointer]:
+                    - generic [ref=f12e153]:
+                      - generic [ref=f12e154]: Role
+                      - generic [ref=f12e155]: postgres
+                - button "Limit 100 rows" [ref=f12e158] [cursor=pointer]
+                - button "Run" [ref=f12e164] [cursor=pointer]:
+                  - generic [ref=f12e167]: Ctrl ↵
+            - generic [ref=f12e168]:
+              - code [ref=f12e176]:
+                - generic [ref=f12e177]:
+                  - generic [ref=f12e180]: "1"
+                  - textbox "Editor content" [ref=f12e190]
+                  - generic: Hit CTRL+SHIFT+K to generate query or just start typing
+              - separator [ref=f12e192]
+              - generic [ref=f12e203]:
+                - tablist [ref=f12e204]:
+                  - generic [ref=f12e205]:
+                    - tab "Results" [selected] [ref=f12e206] [cursor=pointer]
+                    - tab "Chart" [ref=f12e208] [cursor=pointer]
+                - paragraph [ref=f12e211]:
+                  - text: Click
+                  - code [ref=f12e212]: Run
+                  - text: to execute your query
+  - region "Notifications alt+T"
+  - generic [ref=f12e213]:
+    - alert
+    - alert
